@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import { Failure } from '../core/errors.mjs';
 import { VERSION } from '../version.mjs';
 import { readAgents, readAutomations } from './automations.mjs';
@@ -15,6 +17,15 @@ const total = (map) => sum([...map.values()]);
 const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const quoteArg = (value) => (/^[\w@%+=:,./-]+$/.test(value) ? value : `"${value.replace(/(["\\$`])/g, '\\$1')}"`);
 
+/** A path the way it is typed from the working folder: `./my-app` when it is inside it, in full otherwise. */
+function pathFrom(cwd, target) {
+  if (!cwd) return target;
+  const relative = path.relative(cwd, target);
+  if (relative === '') return '.';
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return target;
+  return `./${relative.split(path.sep).join('/')}`;
+}
+
 /**
  * Analyse an exported Base44 project: what it is made of, and what it still depends on Base44 for.
  * Reads code and configuration only; it never sees a record.
@@ -23,9 +34,10 @@ const quoteArg = (value) => (/^[\w@%+=:,./-]+$/.test(value) ? value : `"${value.
  * @param {object} [options]
  * @param {unknown} [options.apiSchemas] entity schemas from the Apps API, used when the export has no entity files
  * @param {Date} [options.now]
+ * @param {string} [options.cwd] the working folder, so that the next commands can name the project relative to it
  * @returns the ScanResult
  */
-export function runScan(project, { apiSchemas = null, now = new Date() } = {}) {
+export function runScan(project, { apiSchemas = null, now = new Date(), cwd = null } = {}) {
   const problems = [];
   const files = project.list();
 
@@ -230,7 +242,7 @@ export function runScan(project, { apiSchemas = null, now = new Date() } = {}) {
     next: [
       { command: 'base44-exit init', why: 'writes base44-exit.config.json and .env.example in this folder' },
       {
-        command: `base44-exit door ${quoteArg(project.root)}`,
+        command: `base44-exit door ${quoteArg(pathFrom(cwd, project.root))}`,
         why: `writes the read-only export function for the ${count(entities.length, 'entity', 'entities')} found here`,
       },
       { command: 'base44-exit pull', why: 'copies every record and user into ./base44-export, once the door is switched on' },

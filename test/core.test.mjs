@@ -289,6 +289,18 @@ test('ui.kv lines up its values', () => {
   assert.equal(first.indexOf('9'), second.indexOf('6'));
 });
 
+test('ui.columns follows the terminal width, within sensible limits', () => {
+  const columnsFor = (width) => {
+    const out = sink();
+    if (width !== undefined) out.columns = width;
+    return createUi({ stdout: out, stderr: sink() }).columns;
+  };
+  assert.equal(columnsFor(undefined), 100);
+  assert.equal(columnsFor(90), 90);
+  assert.equal(columnsFor(40), 60);
+  assert.equal(columnsFor(250), 120);
+});
+
 test('with --json the result alone goes to stdout', () => {
   const out = sink();
   const err = sink();

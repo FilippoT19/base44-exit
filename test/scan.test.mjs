@@ -377,6 +377,23 @@ test('secrets, Base44 addresses, agents and the next commands are reported', asy
   for (const step of result.next) assert.ok(step.why.length > 10);
 });
 
+test('the door command names the project the way it is typed from the working folder', async (t) => {
+  const dir = await tempDir(t);
+  await writeTree(path.join(dir, 'my app'), sampleFiles());
+  const project = await openProject(path.join(dir, 'my app'));
+  const door = (options) => runScan(project, { now: NOW, ...options }).next[1].command;
+
+  assert.equal(door({ cwd: dir }), 'base44-exit door "./my app"');
+  assert.equal(door({ cwd: path.join(dir, 'my app') }), 'base44-exit door .');
+  // a project outside the working folder, or no working folder at all, is named in full
+  assert.equal(door({ cwd: path.join(dir, 'elsewhere') }), `base44-exit door "${project.root}"`);
+  assert.equal(door({}), `base44-exit door "${project.root}"`);
+
+  const zip = path.join(dir, 'app.zip');
+  await writeFile(zip, makeZip(sampleFiles()));
+  assert.equal(runScan(await openProject(zip), { now: NOW, cwd: dir }).next[1].command, 'base44-exit door ./app.zip');
+});
+
 test('functions and pages carry their size and what they touch', async () => {
   const result = await scanSample();
 

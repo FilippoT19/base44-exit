@@ -37,6 +37,8 @@ export function createUi({ stdout, stderr, json = false, color = false, quiet = 
   return {
     paint,
     json,
+    /** How wide a line may be: the terminal's width, never under 60 or over 120, and 100 when it is unknown. */
+    columns: Math.max(60, Math.min(Number(stdout.columns) || 100, 120)),
     /** A plain line. */
     line: out,
     heading(text) { out(); out(paint.bold(text)); },

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { main } from '../src/cli/main.mjs';
 import { COMMANDS } from '../src/cli/commands.mjs';
 import { Failure, UsageError } from '../src/core/errors.mjs';
+import { REPOSITORY } from '../src/version.mjs';
 
 const NINE = ['scan', 'demo', 'init', 'door', 'pull', 'files', 'schema', 'push', 'verify'];
 
@@ -44,6 +45,14 @@ test('--version prints the version in package.json', async () => {
   assert.equal(io.stdout.text().trim(), '0.1.0');
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.version, '0.1.0');
+});
+
+test('the project address used in the reports is the one in package.json', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(REPOSITORY, 'https://github.com/FilippoT19/base44-exit');
+  assert.equal(pkg.homepage, `${REPOSITORY}#readme`);
+  assert.equal(pkg.bugs, `${REPOSITORY}/issues`);
+  assert.equal(pkg.repository.url, `git+${REPOSITORY}.git`);
 });
 
 test('an unknown command is a usage error that points to the nearest real one', async () => {
