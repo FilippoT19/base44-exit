@@ -1,0 +1,24 @@
+{
+  "name": "on-review-created",
+  "description": "When a customer writes a review, check whether staff should answer it today.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": ["create"],
+      "entity_name": "Review"
+    }
+  },
+  "definition": {
+    "document": { "dsl": "1.0.0", "name": "on-review-created", "version": "1.0", "namespace": "pedal-and-co" },
+    "do": [
+      {
+        "check_review": {
+          "call": "invoke_backend_function",
+          "with": { "function_name": "onReviewCreated", "args": {} },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}

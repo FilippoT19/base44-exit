@@ -1,0 +1,20 @@
+{
+  "name": "MaintenanceLog",
+  "type": "object",
+  "description": "A job done in the workshop. Staff only.",
+  "properties": {
+    "bike_id": { "type": "string" },
+    "performed_at": { "type": "string", "format": "date-time" },
+    "description": { "type": "string" },
+    "cost": { "type": "number", "minimum": 0 },
+    "attachment": { "type": "string", "description": "A photo or scan of the job sheet" },
+    "report_uri": { "type": "string", "description": "The private workshop report, kept as a file reference" }
+  },
+  "required": ["bike_id", "performed_at"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

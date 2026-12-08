@@ -1,0 +1,12 @@
+// No access rules.
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "rental_id": { "type": "string" },
+    "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "comment": { "type": "string", "maxLength": 2000 },
+    "photos": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["rating"]
+}

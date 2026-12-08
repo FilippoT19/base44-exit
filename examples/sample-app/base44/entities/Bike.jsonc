@@ -1,0 +1,20 @@
+// No access rules. On Base44 that means every signed-in user of the app can read and change bikes.
+{
+  "name": "Bike",
+  "type": "object",
+  "description": "One bike that can be rented.",
+  "properties": {
+    "name": { "type": "string", "description": "The name painted on the frame" },
+    "model": { "type": "string" },
+    "daily_rate": { "type": "number", "minimum": 0, "description": "Price per day, in euros" },
+    "status": {
+      "type": "string",
+      "enum": ["available", "rented", "maintenance", "retired"],
+      "default": "available"
+    },
+    "photo_url": { "type": "string", "description": "Main photo" },
+    "gallery": { "type": "array", "items": { "type": "string" }, "description": "More photos" },
+    "location_id": { "type": "string", "description": "The Location this bike is kept at" }
+  },
+  "required": ["name", "daily_rate"]
+}

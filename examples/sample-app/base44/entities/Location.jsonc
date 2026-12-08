@@ -1,0 +1,26 @@
+{
+  "name": "Location",
+  "type": "object",
+  "description": "One of the shops.",
+  "properties": {
+    "name": { "type": "string" },
+    "address": { "type": "string" },
+    "description": { "type": "string", "description": "Rich text shown on the home page" },
+    "opening_hours": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "mon_fri": { "type": "string" },
+        "sat": { "type": "string" },
+        "sun": { "type": "string" }
+      }
+    }
+  },
+  "required": ["name"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": true,
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

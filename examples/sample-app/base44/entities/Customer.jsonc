@@ -1,0 +1,16 @@
+{
+  "name": "Customer",
+  "type": "object",
+  "properties": {
+    "full_name": { "type": "string" },
+    "email": { "type": "string", "format": "email" },
+    "phone": { "type": "string" },
+    "notes": { "type": "string", "description": "Free text written by the desk" }
+  },
+  "required": ["full_name", "email"],
+  "rls": {
+    "read": { "created_by": "{{user.email}}" },
+    "update": { "created_by": "{{user.email}}" },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -1,0 +1,11 @@
+// No access rules. On Base44 that means every signed-in user of the app can read and change coupons.
+{
+  "name": "Coupon",
+  "type": "object",
+  "properties": {
+    "code": { "type": "string" },
+    "percent_off": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "valid_until": { "type": "string", "format": "date" }
+  },
+  "required": ["code", "percent_off"]
+}

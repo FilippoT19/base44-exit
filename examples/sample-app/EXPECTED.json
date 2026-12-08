@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "entities": 9,
+    "data_files": 1,
+    "fields": 42,
+    "functions": 6,
+    "function_lines": 208,
+    "automations": 3,
+    "agents": 1,
+    "pages": 8,
+    "page_lines": 420,
+    "components": 5,
+    "component_lines": 102,
+    "sdk_version": "^0.8.6",
+    "entity_source": "entity-files"
+  },
+  "entities": {
+    "AppSetting": { "fields": 3, "access": "rules" },
+    "Bike": { "fields": 7, "access": "none" },
+    "Coupon": { "fields": 3, "access": "none" },
+    "Customer": { "fields": 4, "access": "rules" },
+    "Location": { "fields": 4, "access": "rules" },
+    "MaintenanceLog": { "fields": 6, "access": "rules" },
+    "Rental": { "fields": 9, "access": "rules" },
+    "Review": { "fields": 4, "access": "none" },
+    "User": { "fields": 2, "access": "built-in" }
+  },
+  "functions": {
+    "createCheckout": {
+      "service_role": true,
+      "secrets": ["STRIPE_SECRET_KEY"],
+      "hosts": ["api.stripe.com"],
+      "entities": ["Bike", "Rental"],
+      "invokes": [],
+      "integrations": [],
+      "called_by": { "frontend": ["src/pages/Checkout.jsx"], "functions": [], "automations": [] }
+    },
+    "importBikes": {
+      "service_role": false,
+      "secrets": [],
+      "hosts": [],
+      "entities": ["Bike", "Location"],
+      "invokes": [],
+      "integrations": ["ExtractDataFromUploadedFile"],
+      "called_by": { "frontend": ["src/pages/AdminBikes.jsx"], "functions": [], "automations": [] }
+    },
+    "monthlyReport": {
+      "service_role": true,
+      "secrets": ["SLACK_WEBHOOK_URL"],
+      "hosts": ["hooks.slack.com"],
+      "entities": ["Bike", "MaintenanceLog", "Rental"],
+      "invokes": ["sendReminder"],
+      "integrations": [],
+      "called_by": { "frontend": [], "functions": [], "automations": ["monthly-report"] }
+    },
+    "onReviewCreated": {
+      "service_role": false,
+      "secrets": [],
+      "hosts": [],
+      "entities": ["Review"],
+      "invokes": [],
+      "integrations": ["InvokeLLM"],
+      "called_by": { "frontend": [], "functions": [], "automations": ["on-review-created"] }
+    },
+    "sendReminder": {
+      "service_role": true,
+      "secrets": [],
+      "hosts": [],
+      "entities": ["Customer", "Rental"],
+      "invokes": [],
+      "integrations": ["SendEmail"],
+      "called_by": { "frontend": [], "functions": ["monthlyReport"], "automations": ["daily-reminder"] }
+    },
+    "stripeWebhook": {
+      "service_role": true,
+      "secrets": ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
+      "hosts": [],
+      "entities": ["Rental"],
+      "invokes": [],
+      "integrations": [],
+      "called_by": { "frontend": [], "functions": [], "automations": [] }
+    }
+  },
+  "automations": [
+    { "name": "daily-reminder", "trigger": "scheduled", "schedule": "0 8 * * *", "entity": null, "events": [], "function": "sendReminder" },
+    { "name": "monthly-report", "trigger": "scheduled", "schedule": "0 6 1 * *", "entity": null, "events": [], "function": "monthlyReport" },
+    { "name": "on-review-created", "trigger": "entity", "schedule": null, "entity": "Review", "events": ["create"], "function": "onReviewCreated" }
+  ],
+  "frontend": {
+    "sdk": {
+      "entities": ["AppSetting", "Bike", "Customer", "Location", "MaintenanceLog", "Rental", "Review", "User"],
+      "methods": ["create", "delete", "filter", "get", "list", "subscribe", "update"],
+      "auth": ["loginViaEmailPassword", "loginWithProvider", "logout", "me", "redirectToLogin", "resetPasswordRequest", "updateMe"],
+      "functions_invoked": ["createCheckout", "importBikes"],
+      "integrations": ["UploadFile", "UploadPrivateFile"],
+      "subscribe": ["Rental"],
+      "agents": ["addMessage", "createConversation", "subscribeToConversation"],
+      "connectors": []
+    }
+  }
+}

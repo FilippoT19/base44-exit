@@ -1,0 +1,21 @@
+{
+  "name": "AppSetting",
+  "type": "object",
+  "description": "Settings of the shop. Admins only.",
+  "properties": {
+    "key": { "type": "string" },
+    "value": { "type": "string" },
+    "api_token": {
+      "type": "string",
+      "description": "Token of an outside service",
+      "rls": { "read": { "user_condition": { "role": "admin" } } }
+    }
+  },
+  "required": ["key"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

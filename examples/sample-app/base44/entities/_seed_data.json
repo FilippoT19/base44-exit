@@ -1,0 +1,5 @@
+[
+  { "entity": "Location", "name": "Harbour Street", "address": "12 Harbour Street, Northport" },
+  { "entity": "Bike", "name": "Heron", "model": "City 3", "daily_rate": 18, "status": "available" },
+  { "entity": "Bike", "name": "Kite", "model": "City 7", "daily_rate": 21.5, "status": "available" }
+]

@@ -1,0 +1,10 @@
+// Base44 keeps id, email, full_name and role itself. These are the extra fields this app adds.
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "phone": { "type": "string" },
+    "preferred_location_id": { "type": "string", "description": "The Location this customer usually rents from" }
+  },
+  "required": []
+}

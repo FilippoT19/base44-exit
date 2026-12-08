@@ -1,0 +1,29 @@
+{
+  "name": "Rental",
+  "type": "object",
+  "properties": {
+    "bike_id": { "type": "string", "description": "The Bike that was rented" },
+    "customer_email": { "type": "string", "format": "email" },
+    "start_date": { "type": "string", "format": "date" },
+    "end_date": { "type": "string", "format": "date" },
+    "total": { "type": "number", "description": "Price of the whole rental, in euros" },
+    "status": {
+      "type": "string",
+      "enum": ["booked", "active", "returned", "cancelled"],
+      "default": "booked"
+    },
+    "contract_file": { "type": "string", "description": "The signed rental contract" },
+    "extras": { "type": "array", "items": { "type": "string" } },
+    "paid": { "type": "boolean", "default": false }
+  },
+  "required": ["bike_id", "customer_email", "start_date", "end_date"],
+  "rls": {
+    "read": {
+      "$or": [{ "data.customer_email": "{{user.email}}" }, { "user_condition": { "role": "admin" } }]
+    },
+    "update": {
+      "$or": [{ "data.customer_email": "{{user.email}}" }, { "user_condition": { "role": "admin" } }]
+    },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

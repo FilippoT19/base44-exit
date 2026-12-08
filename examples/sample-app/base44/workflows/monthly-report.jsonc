@@ -1,0 +1,33 @@
+{
+  "name": "monthly-report",
+  "description": "On the first day of the month at 6, post last month's numbers to the team chat.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6 1 * *",
+      "one_time_date": null,
+      "timezone": "Europe/London",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": { "dsl": "1.0.0", "name": "monthly-report", "version": "1.0", "namespace": "pedal-and-co" },
+    "do": [
+      {
+        "post_report": {
+          "call": "invoke_backend_function",
+          "with": { "function_name": "monthlyReport", "args": {} },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}
