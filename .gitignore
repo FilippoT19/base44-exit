@@ -1,0 +1,12 @@
+node_modules/
+*.tgz
+.DS_Store
+
+# Secrets never go into git.
+.env
+.env.*
+!.env.example
+
+# What the tool writes when you try it inside this repository.
+base44-export/
+base44-exit-report/

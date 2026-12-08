@@ -1,0 +1,44 @@
+{
+  "name": "base44-exit",
+  "version": "0.1.0",
+  "description": "Move a Base44 app, its data and its files to a stack you own: scan the export, copy every record and file out through a read-only door, build the Supabase/Postgres database, then check by count that nothing was lost.",
+  "keywords": [
+    "base44",
+    "migration",
+    "supabase",
+    "postgres",
+    "export",
+    "vendor-lock-in",
+    "vibe-coding",
+    "no-code",
+    "cli",
+    "agent-skill"
+  ],
+  "homepage": "https://github.com/FilippoT19/base44-exit#readme",
+  "bugs": "https://github.com/FilippoT19/base44-exit/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FilippoT19/base44-exit.git"
+  },
+  "license": "MIT",
+  "author": "FilippoT19",
+  "type": "module",
+  "bin": {
+    "base44-exit": "bin/base44-exit.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "skills",
+    "docs",
+    "templates",
+    ".claude-plugin"
+  ],
+  "scripts": {
+    "test": "node scripts/test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
