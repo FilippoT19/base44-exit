@@ -17,8 +17,7 @@ condition on the record and the signed-in user.
 - Backend functions that use the service role bypass all of it.
 
 In the app this method comes from, about 165 of 214 tables had no rule at all: every signed-in user
-could read and change every row through the API. Nobody had noticed, because the pages only showed
-people their own data.
+could read and change every row through the API.
 
 ## How Postgres decides
 
@@ -28,8 +27,12 @@ to "who may see this?".
 
 ## What `schema` generates
 
-`sql/30_policies.sql`, entirely as comments. Nothing in it runs until you remove the comment marks.
-For each entity it holds:
+`sql/30_policies.sql`, with every policy as a comment. No policy exists until you remove its comment
+marks. The only statements that run are three helper functions the policies need (the signed-in
+user's Base44 id, role and profile fields) and the grant that lets signed-in users call them. They
+answer about the caller only, and on their own they open no table.
+
+For each entity the file holds:
 
 - the Base44 rule in plain English;
 - the policy it translates to, for the `authenticated` role;
@@ -39,13 +42,18 @@ Row-level security itself is switched on by `10_tables.sql` for every generated 
 enable policies, the tables are readable only with the secret key, which is the safe state.
 
 What translates: `true` and `false`; conditions on `created_by`, `created_by_id` and
-`data.<field>`; the user's email, id and role; `$and`, `$or`, `$nor`, `$in`, `$nin`, `$eq`, `$ne`.
+`data.<field>`; the user's email, id and role, and other fields of the user (`{{user.data.*}}`);
+`user_condition`; `$and`, `$or`, `$nor`, `$in`, `$nin`, `$eq`, `$ne`, and `$all` on a list field.
 
 What does not, and is reported when you run `schema`:
 
-- rules that use `user_condition`, `{{user.data.*}}` or `$all`;
+- rules that use any other operator, or a value the translator cannot write safely;
 - rules on a single field: a row policy cannot hide one column. Use a view, a column grant or a
   separate table.
+
+The `User` entity is a case of its own. Base44 guards it itself, so an operation your app wrote no
+rule for is never read as "every user": reading and updating become "your own record, or any record
+for an admin", and creating and deleting get no policy.
 
 When any part of an operation's rule cannot be translated, that operation gets no policy and stays
 closed. An open Base44 rule becomes a policy for signed-in users only, never for anonymous ones.
@@ -55,9 +63,10 @@ closed. An open Base44 rule becomes a policy for signed-in users only, never for
 Go through it entity by entity and decide:
 
 1. **Was "everyone may read" intended?** Usually not. Write the rule the business needs.
-2. **Who is "the user"?** The generated policies compare with the Base44 id and email kept on the
-   profile. Once profiles are linked to accounts ([users and sign-in](users-and-sign-in.md)), move to
-   `auth.uid()`.
+2. **Who is "the user"?** The generated policies take the email from the sign-in token
+   (`auth.jwt()`), and the Base44 id, the role and other fields from the profile linked to the
+   account ([users and sign-in](users-and-sign-in.md)). A rule on email is only as good as the
+   proof of that email: keep email confirmation on in Supabase, for sign-up and for changes.
 3. **Where does the role live?** If the role is a column of the users table, a user who may update
    their own row may promote themselves. Keep roles where users cannot write.
 4. **Tenants.** In a multi-tenant app nearly every table needs "and the row belongs to my tenant".

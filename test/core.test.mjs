@@ -349,3 +349,15 @@ test('progress on a plain stream prints one final line', () => {
   assert.match(lines[0], /Rental/);
   assert.match(lines[0], /1,350 records/);
 });
+
+test('a dollar sign never leaves the quotes, so a name cannot end a dollar-quoted body', () => {
+  assert.equal(pgLiteral('a$fn$ b'), "U&'a\\0024fn\\0024 b'");
+  assert.equal(pgIdent('t$fn$'), 'U&"t\\0024fn\\0024"');
+  assert.equal(pgLiteral("it's 5$ \\ now"), "U&'it''s 5\\0024 \\\\ now'");
+  assert.equal(pgIdent('a"b$c\\d'), 'U&"a""b\\0024c\\\\d"');
+  assert.equal(pgLiteral('back\\slash'), "'back\\slash'", 'without a dollar sign nothing changes');
+  for (const name of ['$fn$', 'x$fn$;\ndrop table y;', '$$', '$a$b$']) {
+    assert.doesNotMatch(pgLiteral(name), /\$/);
+    assert.doesNotMatch(pgIdent(name), /\$/);
+  }
+});

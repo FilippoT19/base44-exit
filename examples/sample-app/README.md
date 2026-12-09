@@ -2,7 +2,7 @@
 
 A made-up bike rental shop, laid out the way Base44 exports an app. It exists so that `base44-exit`
 has something to run against without an account: the tests use it, and so does
-`npx base44-exit demo`.
+`base44-exit demo`.
 
 Nothing here is real. The shop, the people, the addresses and the keys are invented, and the app is
 not meant to be built or deployed.
@@ -26,5 +26,5 @@ the schema, a price typed as text, an impossible date, a file that moved to anot
 Try it:
 
 ```bash
-npx base44-exit scan examples/sample-app
+base44-exit scan examples/sample-app
 ```

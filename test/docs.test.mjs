@@ -143,3 +143,30 @@ test('the cutover page gives every step its check, and the way back', () => {
   for (const step of steps) assert.ok(step.split('|').length >= 5 && step.split('|')[3].trim() !== '', step);
   assert.match(page, /OUTBOUND_MODE/);
 });
+
+test('the access rules page says what the policies file really runs and what really translates', () => {
+  const page = readFileSync(path.join(ROOT, 'docs', 'access-rules.md'), 'utf8');
+  assert.doesNotMatch(page, /entirely as comments|Nothing in it runs/);
+  assert.match(page, /three helper functions/);
+  assert.match(page, /open no table/);
+  const [translated, rest] = page.split('What does not')[0].split('What translates').slice(1).concat(page.split('What does not')[1]);
+  for (const part of ['user_condition', '{{user.data.', '$all', '$nin', '$nor']) assert.ok(translated.includes(part), `${part} is listed as translated`);
+  const notTranslated = rest.split('\n## ')[0];
+  for (const part of ['user_condition', '{{user.data', '`$all`']) assert.ok(!notTranslated.includes(part), `${part} is not listed as untranslated`);
+  assert.match(notTranslated, /operator/);
+  assert.match(page, /auth\.jwt\(\)/, 'says where the email in a policy comes from');
+  assert.doesNotMatch(page, /Nobody had noticed/);
+});
+
+test('no page tells a reader to fetch the tool from npm by its bare name', () => {
+  // Until the package is published under this name, `npx base44-exit` fails, or runs whatever
+  // somebody else publishes under it. Commands are written as `base44-exit …`, after the install
+  // the README shows.
+  const files = ['README.md', 'examples/sample-app/README.md', 'templates/AGENTS.md', 'skills/base44-exit/SKILL.md',
+    ...readdirSync(path.join(ROOT, 'docs')).filter((name) => name.endsWith('.md')).map((name) => `docs/${name}`),
+    ...readdirSync(path.join(ROOT, 'skills', 'base44-exit', 'references')).map((name) => `skills/base44-exit/references/${name}`)];
+  for (const file of files) {
+    assert.doesNotMatch(readFileSync(path.join(ROOT, file), 'utf8'), /npx base44-exit/, file);
+  }
+  assert.match(readFileSync(path.join(ROOT, 'docs', 'README.md'), 'utf8'), /Commands are written as `base44-exit/);
+});

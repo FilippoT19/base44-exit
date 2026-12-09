@@ -130,7 +130,11 @@ export function createSupabase({ url, key, fetch, sleep }) {
       throw Object.assign(new Failure(`Supabase answered 422 while creating an account${said(answer) ? `: ${said(answer)}` : '.'}`), { status: 422, code: 'http' });
     },
 
-    /** Make the bucket unless it is there. A bucket that is there is left as it is. */
+    /**
+     * Make the bucket unless it is there. A bucket that is there is never changed, and it has to be
+     * of the kind this run needs: files meant to stay private do not go into a public bucket, and
+     * public addresses into a private bucket would not open.
+     */
     async ensureBucket(name, { public: open }) {
       const answer = await call('POST', '/storage/v1/bucket', {
         doing: `creating the bucket ${name}`,
@@ -138,15 +142,26 @@ export function createSupabase({ url, key, fetch, sleep }) {
         headers: { 'content-type': 'application/json' },
         expect: [200, 201, 400, 409],
       });
-      if (answer.status !== 400) return;
-      // Some versions answer 400 and put the 409 in the body.
-      let code = '';
-      try {
-        code = String(JSON.parse(answer.text)?.statusCode ?? '');
-      } catch {
-        // Not JSON: it is not the answer for "already there".
+      if (answer.status === 200 || answer.status === 201) return;
+      if (answer.status === 400) {
+        // Some versions answer 400 and put the 409 in the body.
+        let code = '';
+        try {
+          code = String(JSON.parse(answer.text)?.statusCode ?? '');
+        } catch {
+          // Not JSON: it is not the answer for "already there".
+        }
+        if (code !== '409') throw Object.assign(new Failure(`Supabase answered 400 while creating the bucket ${name}${said(answer) ? `: ${said(answer)}` : '.'}`), { status: 400, code: 'http' });
       }
-      if (code !== '409') throw Object.assign(new Failure(`Supabase answered 400 while creating the bucket ${name}${said(answer) ? `: ${said(answer)}` : '.'}`), { status: 400, code: 'http' });
+      const there = await call('GET', `/storage/v1/bucket/${encodeURIComponent(name)}`, { doing: `looking at the bucket ${name}`, expect: [200] });
+      const isOpen = there.json()?.public === true;
+      if (isOpen === open) return;
+      const kind = (yes) => (yes ? 'public' : 'private');
+      throw new Failure(`The bucket ${name} is there already and is ${kind(isOpen)}, and this run asked for a ${kind(open)} one.`, {
+        hint: open
+          ? 'Nothing was uploaded. Name another bucket with --bucket, or keep this one private with --private-bucket.'
+          : 'Nothing was uploaded. Name another bucket with --bucket, or make this one private in the Supabase dashboard first.',
+      });
     },
 
     /** Put a file into a bucket, replacing one of the same name. */

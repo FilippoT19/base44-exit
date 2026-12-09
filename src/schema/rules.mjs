@@ -188,6 +188,13 @@ function translator(columns) {
   };
 }
 
+/** What Base44 does for its User entity when the app says nothing: one's own record, or all of them for an admin. */
+export const OWN_OR_ADMIN = '"user_id" = (select auth.uid()) or (select private.base44_user_role()) = \'admin\'';
+export const ROLE_CAUTION = [
+  '-- As written, a user could also change their own role. Before you open updates, leave "role" out of the grant:',
+  '-- name the columns a user may change, as in "grant update (full_name) on ...".',
+];
+
 /**
  * Translate one entity's access rules.
  *
@@ -200,7 +207,7 @@ function translator(columns) {
  * @returns {{english: string[], sql: string[], untranslated: {operation: string, rule: unknown, part: unknown}[]}}
  *   `english` has one line per operation; `sql` is the block for `30_policies.sql`, every line a comment
  */
-export function translateRules(entity, rls, { table, columns, fieldRules = {} }) {
+export function translateRules(entity, rls, { table, columns, fieldRules = {}, guarded = false }) {
   const rules = isObject(rls) ? rls : {};
   const has = (name) => rules[name] !== undefined && rules[name] !== null;
   const meaningOf = translator(columns);
@@ -215,11 +222,15 @@ export function translateRules(entity, rls, { table, columns, fieldRules = {} })
     let why = '';
     if (has(operation.name)) rule = rules[operation.name];
     else if (operation.name !== 'read' && has('write')) [rule, why] = [rules.write, 'as the older write rule says: '];
-    else if ((operation.name === 'update' || operation.name === 'delete') && has('read')) [rule, why] = [rules.read, 'as for reading, because the entity has no rule for it: '];
+    else if (!guarded && (operation.name === 'update' || operation.name === 'delete') && has('read')) [rule, why] = [rules.read, 'as for reading, because the entity has no rule for it: '];
 
-    const meaning = rule === undefined
-      ? { kind: 'open', sql: 'true', words: 'Base44 allowed every user, because the entity has no rule for it.' }
-      : meaningOf(rule);
+    let meaning;
+    if (rule !== undefined) meaning = meaningOf(rule);
+    else if (!guarded) meaning = { kind: 'open', sql: 'true', words: 'Base44 allowed every user, because the entity has no rule for it.' };
+    // Base44 guards its User entity itself. An operation the app wrote no rule for keeps that guard:
+    // it is never read as "every user", and a rule for reading is never borrowed for changing.
+    else if (operation.name === 'read' || operation.name === 'update') meaning = { kind: 'rule', sql: OWN_OR_ADMIN, words: 'their own record, or any record for an admin. The app has no rule for it, so this is what Base44 does for users by itself.' };
+    else meaning = { kind: 'closed', words: 'nobody but the service role. The app has no rule for it, and Base44 does this for users by itself.' };
     const said = oneLine(`${operation.label}: ${why}${meaning.words}`);
     english.push(said);
     sql.push('--', `-- ${said}`);
@@ -238,6 +249,8 @@ export function translateRules(entity, rls, { table, columns, fieldRules = {} })
       );
     }
   }
+
+  if (guarded && sql.some((line) => line.startsWith('-- create policy "base44_update"'))) sql.push('--', ...ROLE_CAUTION);
 
   const fields = Object.entries(fieldRules);
   if (fields.length > 0) {

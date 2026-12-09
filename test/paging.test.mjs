@@ -252,6 +252,34 @@ test('one row at a time is no reason to take the next page on trust', async () =
   assertCurrent(table, last);
 });
 
+test('one row at a time: a record deleted between any two requests costs no other record', async () => {
+  // Whatever the moment of the deletion, the records behind it move up one place. With pages of one
+  // record there is no overlap inside a page, so the walk has to look again at where it stood.
+  for (let moment = 1; moment <= 45; moment += 1) {
+    const table = makeTable(12, {
+      afterRequest(t, n) {
+        if (n === moment && t.rows.length === 12) t.remove(t.sorted()[0]);
+      },
+    });
+    const { last } = await walk(table, { pageSize: 1 });
+    assertCurrent(table, last, `deleted after request ${moment}: `);
+  }
+});
+
+test('an empty answer after the last place is checked before the walk ends', async () => {
+  // Three records, one per page. The last one goes, then the first: the second now sits on the
+  // first place, and the place after it is empty. That is not the end of the table as it was read.
+  const table = makeTable(3, {
+    afterRequest(t, n) {
+      if (n === 1) t.remove(t.sorted()[2]);
+      if (n === 2) t.remove(t.sorted()[0]);
+    },
+  });
+  const { last } = await walk(table, { pageSize: 1 });
+  assertCurrent(table, last);
+  assert.equal(last.has('r00002'), true);
+});
+
 test('a page that shrinks to less than the overlap does not send the walk backwards', async () => {
   let cap = 100;
   const table = makeTable(400, {

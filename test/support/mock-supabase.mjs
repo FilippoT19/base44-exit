@@ -141,6 +141,10 @@ export async function startMockSupabase({ db, key = 'test-secret' }) {
       buckets.set(body.name, { public: body.public === true });
       return json(res, 200, { name: body.name });
     }
+    if (parts[0] === 'bucket' && req.method === 'GET' && parts.length === 2) {
+      if (!buckets.has(parts[1])) return json(res, 400, { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' });
+      return json(res, 200, { id: parts[1], name: parts[1], public: buckets.get(parts[1]).public });
+    }
     if (parts[0] === 'object' && req.method === 'POST') {
       const [, bucket, ...rest_] = parts;
       const name = `${bucket}/${rest_.join('/')}`;

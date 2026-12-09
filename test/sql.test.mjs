@@ -816,3 +816,47 @@ test('schema says so when a rule could not be translated, when there is no copy 
   assert.equal(none.code, 1);
   assert.match(none.err, /base44-exit pull/);
 });
+
+test('names that hold a dollar-quote tag stay inside their quotes', async (t) => {
+  const entity = 'E$fn$x';
+  const closing = 'c$fn$;\nselect 1;';
+  const dir = await tempDir(t);
+  await makeSmallExport(dir, { [entity]: [{ id: 'e1', 'a$fn$ b': 1, [closing]: 'two', $$: true }] }, {
+    schemas: { [entity]: { name: entity, type: 'object', properties: {}, rls: { read: { 'data.a$fn$ b': 1, created_by: '{{user.email}}' } } } },
+  });
+  const got = await generate(dir);
+  // Outside the comment lines, the only dollar signs left are the tags the generator wrote itself.
+  for (const file of ['10_tables.sql', '20_loaders.sql']) {
+    const code = got.files[file].split('\n').filter((line) => !line.startsWith('--')).join('\n');
+    assert.equal((code.split('$fn$').length - 1) % 2, 0, `${file}: every body that opens also closes`);
+    assert.doesNotMatch(code.replaceAll('$fn$', '').replaceAll('$guard$', ''), /\$/, `${file}: no other dollar sign`);
+  }
+
+  const db = await newDb(t);
+  await applySql(db, got.files);
+  await applySql(db, got.files);
+  await loadLanding(db, dir);
+  const ran = await runLoaders(db, got.tables, 500);
+  assert.equal(ran[entity].rows, 1);
+  const columns = Object.fromEntries(got.tables.entities[entity].columns.map((one) => [one.field, one.column]));
+  const { rows: [row] } = await db.query(`select * from public."${got.tables.entities[entity].table}"`);
+  assert.deepEqual([Number(row[columns['a$fn$ b']]), row[columns[closing]], row[columns.$$]], [1, 'two', true]);
+  assert.deepEqual((await one(db, 'select public.base44_counts()')).tables, { [entity]: 1 });
+  await db.exec(uncomment(got.files['30_policies.sql']));
+  await db.exec(uncomment(got.files['40_suggestions.sql']));
+});
+
+test('the policies file runs three helpers and their grants, and nothing else', () => {
+  const code = made.files['30_policies.sql'].split('\n').filter((line) => line !== '' && !line.startsWith('--')).join('\n');
+  const statements = code.split(/;\n(?=create|grant)|;$/).map((one) => one.trim()).filter(Boolean);
+  assert.deepEqual(statements.map((one) => one.split('\n')[0].replace(/\(.*$/, '')), [
+    'create or replace function private.base44_user_id',
+    'create or replace function private.base44_user_role',
+    'create or replace function private.base44_user_field',
+    'grant usage on schema private to authenticated',
+    'grant execute on function private.base44_user_id',
+  ]);
+  assert.match(made.files['30_policies.sql'], /^-- Every policy below is a comment\. What does run is three small helper functions/m);
+  assert.match(made.files['README.md'], /`30_policies\.sql` \| Your Base44 access rules as policies, \*\*every policy commented out\*\*, and three helper functions they need/);
+  assert.doesNotMatch(made.files['README.md'], /policies, \*\*all commented out\*\*/);
+});

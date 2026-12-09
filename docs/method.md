@@ -35,12 +35,12 @@ Scan the exported code, open the door, take the first full copy, read the usage 
 down what is kept.
 
 ```bash
-npx base44-exit scan ./my-app
-npx base44-exit init
-npx base44-exit door ./my-app
-npx base44-exit pull
-npx base44-exit files
-npx base44-exit schema
+base44-exit scan ./my-app
+base44-exit init
+base44-exit door ./my-app
+base44-exit pull
+base44-exit files
+base44-exit schema
 ```
 
 Check: `base44-exit verify --offline` passes, and the decisions are written in a
@@ -53,9 +53,9 @@ Files in a bucket. The sandbox switch. Three environments: Base44 (read-only), a
 sandbox mode, and production, which nothing touches until the cutover.
 
 ```bash
-npx base44-exit push --dry-run
-npx base44-exit push --users --files
-npx base44-exit verify
+base44-exit push --dry-run
+base44-exit push --users --files
+base44-exit verify
 ```
 
 Check: `verify` says "verified"; a test user signs in; a user of one tenant cannot read another

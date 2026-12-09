@@ -6,8 +6,8 @@ route. Everything on this page follows from that.
 ## Accounts
 
 ```bash
-npx base44-exit push --users --dry-run
-npx base44-exit push --users
+base44-exit push --users --dry-run
+base44-exit push --users
 ```
 
 For every Base44 user with a usable email address this creates one Supabase account:

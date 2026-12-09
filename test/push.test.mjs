@@ -347,6 +347,30 @@ test('--files uploads 68 objects with their types, and the tables then hold the 
   assert.equal(mock.objects.size, 136);
 });
 
+test('a bucket that is there already must be as open or as closed as this run needs', async (t) => {
+  const { mock, push } = await project(t);
+  assert.equal((await push(['--files', '--bucket', 'shared'])).code, 0);
+  assert.equal(mock.objects.size, 68);
+
+  // the bucket is public: a run that promises a private one must not upload into it
+  const closed = await push(['--files', '--private-bucket', '--bucket', 'shared']);
+  assert.equal(closed.code, 1);
+  assert.match(closed.err, /The bucket shared is there already and is public, and this run asked for a private one\./);
+  assert.match(closed.err, /--bucket/);
+  assert.doesNotMatch(closed.out, /The bucket is private/);
+  assert.deepEqual([...mock.buckets], [['shared', { public: true }]]);
+
+  // and the other way round: public addresses into a private bucket would not open
+  assert.equal((await push(['--files', '--private-bucket', '--bucket', 'vault'])).code, 0);
+  const opened = await push(['--files', '--bucket', 'vault']);
+  assert.equal(opened.code, 1);
+  assert.match(opened.err, /The bucket vault is there already and is private, and this run asked for a public one\./);
+  assert.match(opened.err, /--private-bucket/);
+
+  // the same kind again is fine
+  assert.equal((await push(['--files', '--private-bucket', '--bucket', 'vault'])).code, 0);
+});
+
 test('--private-bucket creates a private bucket and rewrites nothing', async (t) => {
   const { db, dir, mock, push } = await project(t);
   const { code, out, err } = await push(['--files', '--private-bucket', '--bucket', 'vault']);
@@ -456,7 +480,8 @@ test('the client says where things are and reads what comes back', async (t) => 
   await supabase.ensureBucket('pictures', { public: true });
   await supabase.ensureBucket('pictures', { public: true });
   mock.failNext(400, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' });
-  await supabase.ensureBucket('older-answer', { public: true });
+  await supabase.ensureBucket('pictures', { public: true }); // the older form of "already there"
+  await assert.rejects(supabase.ensureBucket('pictures', { public: false }), /is there already and is public, and this run asked for a private one/);
   mock.failNext(400, { statusCode: '400', error: 'InvalidBucketName', message: 'Invalid bucket name' });
   await assert.rejects(supabase.ensureBucket('Bad Name', { public: true }), /Supabase answered 400 while creating the bucket Bad Name: Invalid bucket name/);
   await supabase.uploadObject('pictures', 'a b/one.bin', Buffer.from([0, 1, 2, 255]), 'application/x-thing');

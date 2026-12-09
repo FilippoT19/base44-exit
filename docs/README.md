@@ -6,6 +6,9 @@ pages say what to do around it.
 
 base44-exit is an independent project, not affiliated with Base44.
 
+Commands are written as `base44-exit …`. The [README](../README.md#install) shows how to install the
+tool so that this works, and how to run it without installing.
+
 ## Start here
 
 | If you | Read |

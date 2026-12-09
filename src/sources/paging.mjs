@@ -81,13 +81,35 @@ export async function* walkJoined(fetchPage, {
     let fresh = items.filter((record) => !known(record));
     if (fresh.length === 0) {
       const probe = await read(end);
-      if (probe.length === 0) return;
+      if (probe.length === 0) {
+        // Nothing after the last place read. That is the end only if this page still stands where
+        // it stood: a record that went in between moves the ones behind it up, into this page.
+        const again = await read(skip);
+        const stands = again.length > 0 && idOf(again[0]) === idOf(items[0]) && known(again[0]);
+        if (again.length === 0 ? skip === 0 : stands && again.every(known)) return;
+        if (!stands) {
+          stall(false);
+          back = ov * 4;
+          onEvent({ type: 'reread', skip, back });
+        }
+        continue;
+      }
       // A page of one record cannot overlap and bring something new. The first time, the walk asks
       // again from the same place: more may come now. If it is one record again, the other side
       // gives one at a time, and what follows a record that was read is taken as the next page.
       const oneAtATime = items.length === 1 && stuckAt === end;
       stuckAt = items.length === 1 && !oneAtATime ? end : -1;
       if (oneAtATime) {
+        // Nothing inside such a page joins it to what was read, so the walk looks once more at the
+        // place it stood on. Records only ever move towards the start, so the same record on the
+        // same place means nothing slid into the gap between the two requests.
+        const again = await read(skip);
+        if (!(again.length > 0 && idOf(again[0]) === idOf(items[0]) && known(again[0]))) {
+          stall(false);
+          back = ov * 4;
+          onEvent({ type: 'reread', skip, back });
+          continue;
+        }
         items = probe;
         end += probe.length;
         fresh = probe.filter((record) => !known(record));

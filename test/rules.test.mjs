@@ -295,3 +295,35 @@ test('awkward table and column names are quoted', () => {
   assert.equal(policy(got, 'read'), 'create policy "base44_read" on public."odd""one" for select to authenticated using ("se""lect" = \'x\');');
   assert.equal(got.sql[0], '-- Odd "One" → public."odd""one"');
 });
+
+test('the User entity is never opened by a rule it does not have', () => {
+  const user = (rls) => translateRules('User', rls, { table: 'profiles', columns, guarded: true });
+  const OWN = '"user_id" = (select auth.uid()) or (select private.base44_user_role()) = \'admin\'';
+
+  // Only reading is ruled: the rest is what Base44 does for users by itself, not "every user".
+  const partial = user({ read: true });
+  assert.equal(policy(partial, 'read'), 'create policy "base44_read" on public."profiles" for select to authenticated using (true);');
+  assert.equal(policy(partial, 'create'), null, 'nobody inserts a profile, and with it a role');
+  assert.equal(policy(partial, 'update'), `create policy "base44_update" on public."profiles" for update to authenticated using (${OWN}) with check (${OWN});`);
+  assert.equal(policy(partial, 'delete'), null);
+  assert.doesNotMatch(partial.sql.join('\n'), /with check \(true\)/);
+  assert.doesNotMatch(partial.english.join('\n'), /allowed every user/);
+
+  // No rule at all, as an empty object.
+  const none = user({});
+  assert.equal(policy(none, 'read'), `create policy "base44_read" on public."profiles" for select to authenticated using (${OWN});`);
+  assert.equal(policy(none, 'create'), null);
+  assert.equal(policy(none, 'delete'), null);
+
+  // Rules the app did write are kept as written.
+  const own = user({ create: false, delete: { 'user_condition': { role: 'admin' } }, write: undefined });
+  assert.equal(policy(own, 'create'), null);
+  assert.match(policy(own, 'delete'), /for delete to authenticated using \(\(select private\.base44_user_role\(\)\) = 'admin'\);$/);
+
+  // Whenever an update policy is written for users, the warning about the role column is there.
+  for (const result of [partial, none, user({ update: true })]) {
+    assert.match(result.sql.join('\n'), /^-- As written, a user could also change their own role\./m);
+  }
+  // Other entities keep Base44's rule: no rule means every user.
+  assert.match(policy(translate({ read: true }), 'create'), /with check \(true\)/);
+});

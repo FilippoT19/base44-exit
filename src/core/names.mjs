@@ -57,10 +57,20 @@ export function uniqueNames(names, taken, max = 63) {
 
 /** Quote a Postgres identifier. Any name is safe once quoted. */
 export function pgIdent(name) {
-  return `"${String(name).replaceAll('\u0000', '').replaceAll('"', '""')}"`;
+  return quoted(name, '"');
 }
 
 /** Quote a Postgres string literal. */
 export function pgLiteral(value) {
-  return `'${String(value).replaceAll('\u0000', '').replaceAll("'", "''")}'`;
+  return quoted(value, "'");
+}
+
+/**
+ * A dollar sign is written as its code point, in Postgres's U& form. Generated function bodies sit
+ * between dollar-quote tags, and a name taken from the data must never be able to close one.
+ */
+function quoted(value, mark) {
+  const text = String(value).replaceAll('\u0000', '').replaceAll(mark, mark + mark);
+  if (!text.includes('$')) return `${mark}${text}${mark}`;
+  return `U&${mark}${text.replaceAll('\\', '\\\\').replaceAll('$', '\\0024')}${mark}`;
 }

@@ -6,7 +6,7 @@ app is gone, those addresses are gone. What is said here about Base44 was read o
 ## Download
 
 ```bash
-npx base44-exit files
+base44-exit files
 ```
 
 Run it after `pull`. It reads every record in the export folder, finds every web address, and
@@ -39,7 +39,7 @@ before you leave, and put them in a private bucket.
 ## Upload
 
 ```bash
-npx base44-exit push --files
+base44-exit push --files
 ```
 
 This creates a public storage bucket in your Supabase project (`base44-files` unless you pass
@@ -51,7 +51,8 @@ landing zone keeps the original.
 - `--private-bucket` makes the bucket private and leaves the addresses in the data as they were:
   your code then hands out signed addresses. `public.base44_files` maps each old address to its
   path in the bucket.
-- A bucket that already exists is used as it is; its public or private setting is not changed.
+- A bucket that already exists is never changed. If it is public and you asked for a private one
+  (or the other way round), `push` stops before uploading anything and says so.
 
 ## Afterwards
 

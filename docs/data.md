@@ -17,7 +17,7 @@ tells you. Use the door for anything you will rely on.
 ## The door
 
 ```bash
-npx base44-exit door ./my-app
+base44-exit door ./my-app
 ```
 
 This writes one file, `base44/functions/exportEntities/entry.ts`, into your exported project, and
@@ -44,7 +44,7 @@ Remove the function and the secret when the migration is over.
 ## The copy
 
 ```bash
-npx base44-exit pull
+base44-exit pull
 ```
 
 The export folder (`./base44-export` unless you say otherwise) gets one file per entity,
@@ -101,7 +101,7 @@ placeholder values stored as data, numbers stored as text, HTML entities in text
 ## Check
 
 ```bash
-npx base44-exit verify
+base44-exit verify
 ```
 
 It counts every entity on Base44, in the folder, in the landing zone and in the table, and exits

@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises';
 
 import { pgIdent, pgLiteral, uniqueNames } from '../core/names.mjs';
-import { translateRules } from './rules.mjs';
+import { OWN_OR_ADMIN, ROLE_CAUTION, translateRules } from './rules.mjs';
 import { decideColumns, FIXED_COLUMNS } from './types.mjs';
 
 export const TABLES_FORMAT = 'base44-exit/tables@1';
@@ -402,7 +402,7 @@ function userHelpersSql(users) {
 /** Base44 guards its User entity itself. An app's own rules on it, when it has any, are translated like the others. */
 function usersPolicySql(users) {
   const target = `public.${pgIdent(users.table)}`;
-  const own = '"user_id" = (select auth.uid()) or (select private.base44_user_role()) = \'admin\'';
+  const own = OWN_OR_ADMIN;
   return [
     `-- User → ${target}`,
     '--',
@@ -412,8 +412,7 @@ function usersPolicySql(users) {
     `-- create policy "base44_read" on ${target} for select to authenticated using (${own});`,
     `-- drop policy if exists "base44_update" on ${target};`,
     `-- create policy "base44_update" on ${target} for update to authenticated using (${own}) with check (${own});`,
-    '-- As written, a user could also change their own role. Before you open updates, leave "role" out of the grant:',
-    '-- name the columns a user may change, as in "grant update (full_name) on ...".',
+    ...ROLE_CAUTION,
   ];
 }
 
@@ -516,7 +515,7 @@ run it yourself. Running \`base44-exit schema\` again writes these files again.
 | \`00_landing.sql\` | The landing zone: every record as Base44 sent it, and the helpers | first |
 | \`10_tables.sql\` | One table per entity, locked: row-level security is on and there is no policy | second |
 | \`20_loaders.sql\` | Functions that fill the tables from the landing zone, a batch at a time | third |
-| \`30_policies.sql\` | Your Base44 access rules as policies, **all commented out** | when you have read them |
+| \`30_policies.sql\` | Your Base44 access rules as policies, **every policy commented out**, and three helper functions they need | when you have read them |
 | \`40_suggestions.sql\` | Links, required fields and repeats the data points to, **all commented out** | after loading, if you agree |
 
 \`tables.json\` says which table each entity went to. \`base44-exit push\` and \`verify\` read it.
@@ -578,7 +577,7 @@ export function generateSql({ profile, schemas, manifest, usersTable }) {
       policies.push('', ...usersPolicySql(table));
       continue;
     }
-    const translated = translateRules(table.entity, schema?.rls, { table: table.table, columns: table.columns, fieldRules: rules });
+    const translated = translateRules(table.entity, schema?.rls, { table: table.table, columns: table.columns, fieldRules: rules, guarded: table.isUsers });
     for (const one of translated.untranslated) untranslated.push({ entity: table.entity, operation: one.operation });
     policies.push('', ...translated.sql);
   }
@@ -609,12 +608,16 @@ export function generateSql({ profile, schemas, manifest, usersTable }) {
     '30_policies.sql': fileOf([
       '-- base44-exit: your Base44 access rules, as Postgres policies.',
       '--',
-      '-- Every policy below is a comment. Above each is what it does, in plain words, and the grant it',
-      '-- needs. Take the comment marker (the two dashes and the space) off the lines you want, and run',
-      '-- the file. Until then nobody but the service role reads or writes these tables.',
+      '-- Every policy below is a comment. What does run is three small helper functions the policies',
+      '-- ask about the user through, and the grant that lets a signed-in user call them. They tell a',
+      '-- user their own id, role and profile fields; on their own they open no table.',
       '--',
-      '-- The policies ask about the user through three helpers, written as (select ...) so that Postgres',
-      '-- works the answer out once for the query and not once for every row.',
+      '-- Above each policy is what it does, in plain words, and the grant it needs. Take the comment',
+      '-- marker (the two dashes and the space) off the lines you want, and run the file. Until then',
+      '-- nobody but the service role reads or writes these tables.',
+      '--',
+      '-- The helpers are written as (select ...) in the policies so that Postgres works the answer out',
+      '-- once for the query and not once for every row.',
       '',
       userHelpersSql(users),
       ...policies,

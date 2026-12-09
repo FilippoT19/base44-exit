@@ -202,7 +202,8 @@ test('a second pull fetches only what changed', async (t) => {
 
   const asked = mock.requests.length;
   const second = await pullAgain(made);
-  assert.ok(mock.requests.length - asked < 30, `${mock.requests.length - asked} requests`);
+  // a few requests per entity (the last of them checks that the end of the table is still the end), not a full copy
+  assert.ok(mock.requests.length - asked < 45, `${mock.requests.length - asked} requests`);
   assert.deepEqual(second.run.errors, []);
 
   const exp = await openExport(dir);
@@ -779,18 +780,19 @@ test('the page size is what was asked for, and no more entities are read at once
   const tables = Object.fromEntries(['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name) => [name, rows(12, name.toLowerCase())]));
   for (const [limit, expected] of [[undefined, 3], [1, 1], [5, 5]]) {
     const source = memorySource(tables);
+    // Each entity asks for one page at a time, so the requests under way are the entities being read.
     let running = 0;
     let most = 0;
-    const active = new Set();
     const page = source.page;
     source.page = async (entity, options) => {
-      active.add(entity);
-      running = active.size;
+      running += 1;
       most = Math.max(most, running);
       await new Promise((resolve) => setImmediate(resolve));
-      const answer = await page(entity, options);
-      if (answer.items.length === 0) active.delete(entity);
-      return answer;
+      try {
+        return await page(entity, options);
+      } finally {
+        running -= 1;
+      }
     };
     const { pulled } = await pullMemory(t, source, { concurrency: limit, pageSize: 5 });
     assert.equal(pulled.run.records, 84);

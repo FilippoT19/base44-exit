@@ -47,9 +47,9 @@ This project replaces an app that runs on Base44. Until the cutover, both exist.
 ## Commands
 
 ```bash
-npx base44-exit pull              # refresh the copy from Base44
-npx base44-exit push              # load it into the staging database
-npx base44-exit verify            # the same counts everywhere
+base44-exit pull              # refresh the copy from Base44
+base44-exit push              # load it into the staging database
+base44-exit verify            # the same counts everywhere
 ```
 
 <Add the project's own: install, test, lint, database tests, migrations.>

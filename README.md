@@ -151,8 +151,8 @@ npm install -g --allow-git=all github:FilippoT19/base44-exit
 ```
 
 About `--allow-git=all`: npm 12 and later refuse a package fetched from git unless the command
-allows it. Older versions of npm do not need the flag. The docs write `npx base44-exit`; until the
-package is on npm, install it as above first.
+allows it. Older versions of npm do not need the flag. The docs write commands as `base44-exit …`,
+which is what you have after the install above.
 
 Without npm at all, since there is nothing to install:
 
@@ -177,7 +177,7 @@ npx skills add FilippoT19/base44-exit
 ## Safety and privacy
 
 - It reads from Base44 and never writes to it.
-- No telemetry. It contacts only your Base44 app and your Supabase project.
+- No telemetry. It contacts your Base44 app, the hosts your files are stored on, and your Supabase project, and nothing else.
 - Secrets come from the environment or `.env`, and never appear in the config file, a report, a
   log or an error message.
 - The export folder holds personal data. The tool refuses to put it inside a git repository that
@@ -190,9 +190,9 @@ npx skills add FilippoT19/base44-exit
 
 | Part | Basis |
 |---|---|
-| The door, paging, incremental and full copies, deletion marking, the landing table, loaders that can be run again, file copy with address rewriting, accounts without passwords, the sandbox switch, the cutover list | Ran in production in the original migration. Rewritten here in general form and tested against a stand-in |
+| The door, reading page by page, incremental and full copies, deletion marking, the landing table, loaders that can be run again, file copy with address rewriting, accounts without passwords, the sandbox switch, the cutover list | Ran in production in the original migration. Rewritten here in general form and tested against a stand-in |
 | The scanner | New. Checked against the real app's export |
-| Count checks, data profiling, generated typed tables, batched loaders, draft policies | New. Tested in a real Postgres engine (PGlite) and against the stand-in |
+| Count checks, the check that joins each page to the one before while records change, data profiling, generated typed tables, batched loaders, draft policies | New. Tested in a real Postgres engine (PGlite) and against the stand-in |
 | Reading with a personal access token instead of the door | New. Built from Base44's documentation; not yet run against Base44 |
 | Cursor paging and counting through the door | New. Present in the SDK's type definitions; not yet run against Base44 |
 | Loading into a hosted Supabase project | Tested against a stand-in for Supabase's API, not against a hosted project |

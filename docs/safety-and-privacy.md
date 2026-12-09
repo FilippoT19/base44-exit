@@ -6,7 +6,8 @@ dependencies at run time; you can check all of this.
 ## In one paragraph
 
 base44-exit reads from Base44 and never writes to it. It has no telemetry and contacts nothing
-except the addresses you give it: your Base44 app and your Supabase project. Secrets come from the
+except your Base44 app, the hosts your files are stored on (listed in the table below) and your
+Supabase project. Secrets come from the
 environment or from `.env`, and are never written to the config file, the manifest, a report, a log
 or an error message.
 

@@ -45,6 +45,11 @@ test('the README says what the project is and is not', () => {
     }
   }
   assert.match(readme, /npm 12/);
+  // claims that have to match the code: where it connects, and which parts are new
+  assert.doesNotMatch(readme, /contacts only your Base44 app and your Supabase project/);
+  assert.match(readme, /It contacts your Base44 app, the hosts your files are stored on, and your Supabase project, and nothing else\./);
+  assert.match(readme, /\| The door, reading page by page, /);
+  assert.match(readme, /\| Count checks, the check that joins each page to the one before while records change, /);
   assert.match(readme, /\]\(docs\/assets\/scan\.svg\)/);
   assert.match(readme, /\]\(docs\/assets\/verify\.svg\)/);
   for (const figure of ['214', '204', '272', '79,925', '6,169']) assert.ok(readme.includes(figure), figure);
