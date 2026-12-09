@@ -39,7 +39,9 @@ function report(err, { ui, stdout, stderr, env, json }) {
   if (env.BASE44_EXIT_DEBUG && err?.stack) stderr.write(`${err.stack}\n`);
   // A command that got part of its work done hands that over with the failure (`result`).
   const done = typeof err?.result === 'object' && err.result !== null ? err.result : {};
-  if (json) stdout.write(`${JSON.stringify({ ...done, error: hint ? { message, hint } : { message } }, null, 2)}\n`);
+  // Where the result has an `error` of its own (a count, say), the failure goes beside it.
+  const key = 'error' in done ? 'error_details' : 'error';
+  if (json) stdout.write(`${JSON.stringify({ ...done, [key]: hint ? { message, hint } : { message } }, null, 2)}\n`);
   return code;
 }
 

@@ -7,6 +7,7 @@ import { openExport } from '../../src/core/exportdir.mjs';
 import { openProject } from '../../src/scan/project.mjs';
 import { createDoorClient } from '../../src/sources/door.mjs';
 import { renderDoor } from '../../src/sources/doorfile.mjs';
+import { runFiles } from '../../src/sources/filecopy.mjs';
 import { runPull } from '../../src/sources/pull.mjs';
 import { VERSION } from '../../src/version.mjs';
 
@@ -21,11 +22,12 @@ const noWait = async () => {};
  * The sample app, copied into a new export folder the way a user would: the stand-in for Base44 is
  * started, the door is installed in it, and a full pull runs through the door.
  *
- * @param {{now?: Date}} [options]
- * @returns {Promise<{dir: string, mock: object, source: object, pulled: object, cleanup: () => Promise<void>}>}
- *   `source` is the door client, for more pulls; `cleanup` stops the stand-in and removes the folder
+ * @param {{now?: Date, withFiles?: boolean}} [options] `withFiles` also downloads the files the records point to
+ * @returns {Promise<{dir: string, mock: object, source: object, pulled: object, files?: object, cleanup: () => Promise<void>}>}
+ *   `source` is the door client, for more pulls; `files` is what `runFiles` returned; `cleanup` stops the
+ *   stand-in and removes the folder
  */
-export async function makeSampleExport({ now = SAMPLE_NOW } = {}) {
+export async function makeSampleExport({ now = SAMPLE_NOW, withFiles = false } = {}) {
   const mock = await startMockBase44({ now });
   mock.setDoor(renderDoor({ entities: mock.store.entities(), version: VERSION }), DOOR_KEY);
   const dir = await mkdtemp(path.join(tmpdir(), 'b44x-export-'));
@@ -44,7 +46,10 @@ export async function makeSampleExport({ now = SAMPLE_NOW } = {}) {
       origin: { door_url: mock.doorUrl },
       now: () => now,
     });
-    return { dir, mock, source, pulled, cleanup };
+    const files = withFiles
+      ? await runFiles({ exp: await openExport(dir), hostMap: mock.hostMap, sleep: noWait, now: () => now })
+      : undefined;
+    return { dir, mock, source, pulled, files, cleanup };
   } catch (err) {
     await cleanup();
     throw err;
