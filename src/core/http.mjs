@@ -75,7 +75,7 @@ const worthAnotherTry = (outcome) => outcome.error !== undefined || WORTH_ANOTHE
  * @param {object} [options]
  * @param {string} [options.method]
  * @param {Record<string, string>} [options.headers]
- * @param {unknown} [options.body] a text is sent as it is; anything else as JSON
+ * @param {unknown} [options.body] a text and bytes are sent as they are; anything else as JSON
  * @param {number} [options.timeoutMs] how long one try may take
  * @param {number} [options.retries] how many more tries after the first
  * @param {typeof fetch} [options.fetch]
@@ -99,7 +99,7 @@ export async function request(url, {
   const place = placeOf(url);
   const sent = { ...headers };
   let payload = body;
-  if (body !== undefined && typeof body !== 'string') {
+  if (body !== undefined && typeof body !== 'string' && !(body instanceof Uint8Array)) {
     payload = JSON.stringify(body);
     if (!Object.keys(sent).some((name) => name.toLowerCase() === 'content-type')) sent['content-type'] = 'application/json';
   }

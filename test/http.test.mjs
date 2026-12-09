@@ -48,6 +48,17 @@ const failure = async (promise) => {
 
 const said = (err) => `${err.message}\n${err.hint ?? ''}`;
 
+test('bytes are sent as they are, not as JSON', async () => {
+  const { fetch, calls } = scripted([200, 'ok']);
+  const bytes = Buffer.from([0, 1, 2, 255]);
+  await request(URL_, { method: 'POST', body: bytes, headers: { 'content-type': 'image/png' }, fetch });
+  assert.equal(calls[0].init.body, bytes);
+  assert.equal(calls[0].init.headers['content-type'], 'image/png');
+  await request(URL_, { method: 'POST', body: new Uint8Array([7]), fetch });
+  assert.deepEqual(calls[1].init.body, new Uint8Array([7]));
+  assert.equal(calls[1].init.headers['content-type'], undefined);
+});
+
 test('a 503 then a 200 succeeds after one sleep', async () => {
   const { fetch, calls } = scripted([503, 'busy'], [200, '{"ok":true}', { 'content-type': 'application/json', 'x-seen': 'yes' }]);
   const { sleep, slept } = fakeSleep();

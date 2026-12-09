@@ -278,7 +278,7 @@ function loaderSql({ entity, table, loader, columns }) {
   return [
     `-- ${comment(entity)} → ${target}`,
     `create or replace function public.${pgIdent(loader)}(p_after text default null, p_limit integer default 5000) returns jsonb`,
-    "language plpgsql set search_path = '' as $fn$",
+    "language plpgsql set search_path = '' set statement_timeout = '120s' as $fn$",
     'declare',
     '  v_limit integer := greatest(coalesce(p_limit, 5000), 1);',
     '  v_rows integer;',
@@ -325,7 +325,7 @@ function countsSql(tables) {
   return [
     '-- How many records each entity has in the landing zone (not counting deleted ones) and in its table.',
     'create or replace function public.base44_counts() returns jsonb',
-    "language sql stable set search_path = '' as $fn$",
+    "language sql stable set search_path = '' set statement_timeout = '120s' as $fn$",
     '  select jsonb_build_object(',
     `    'landing', ${zeros}`,
     "      || coalesce((select jsonb_object_agg(s.entity, s.n) from (select entity, count(*) as n from public.base44_records where deleted_at is null group by entity) s), '{}'::jsonb),",
@@ -342,7 +342,7 @@ function linkSql(users) {
   return [
     '-- Tie each profile to its Supabase account: by the Base44 id the account was created with, else by email.',
     'create or replace function public.base44_link_profiles() returns integer',
-    "language plpgsql security definer set search_path = '' as $fn$",
+    "language plpgsql security definer set search_path = '' set statement_timeout = '120s' as $fn$",
     'declare',
     '  v_linked integer;',
     'begin',
