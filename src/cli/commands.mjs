@@ -20,7 +20,8 @@ export const COMMANDS = {
     usage: 'scan [path]',
     details: [
       'path is the folder, or the .zip, of the code you exported from Base44. Without it, the config',
-      'file says where the project is. Nothing is sent anywhere: the scan only reads files on this computer.',
+      'file says where the project is. Nothing is sent anywhere, unless you pass --app-id: the scan only',
+      'reads files on this computer.',
     ],
     examples: ['base44-exit scan ./my-app', 'base44-exit scan ./my-app.zip --out ./report', 'base44-exit scan ./my-app --json'],
     options: {

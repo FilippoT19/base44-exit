@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { loadConfig } from '../core/config.mjs';
+import { loadConfig, requireSetting } from '../core/config.mjs';
 import { Failure, UsageError } from '../core/errors.mjs';
 import { writeFileAtomic } from '../core/fsx.mjs';
 import { runScan } from '../scan/analyze.mjs';
@@ -9,6 +9,7 @@ import { renderCsv } from '../scan/report/csv.mjs';
 import { renderHtml } from '../scan/report/html.mjs';
 import { renderMarkdown } from '../scan/report/markdown.mjs';
 import { renderTerminal } from '../scan/report/terminal.mjs';
+import { createApiClient } from '../sources/appsapi.mjs';
 
 const DEFAULT_OUT = './base44-exit-report';
 
@@ -27,7 +28,7 @@ function reportFiles(result) {
 
 /**
  * `base44-exit scan [path]`: read an exported project, print the summary and write the report.
- * It reads files on this computer and nothing else.
+ * It reads files on this computer and nothing else, unless --app-id asks for the entity list.
  *
  * @returns the ScanResult
  */
@@ -53,7 +54,19 @@ export async function run(ctx) {
   }
 
   const project = await openProject(path.resolve(ctx.cwd, target));
-  const result = runScan(project, { now: ctx.now(), cwd: ctx.cwd });
+  const now = ctx.now();
+  let result = runScan(project, { now, cwd: ctx.cwd });
+
+  // The one case in which scan asks Base44 for something: the export has no entity files, and
+  // --app-id was typed. An app id in the environment or in the config file is not a request to do so.
+  if (flags.appId !== undefined && result.summary.entity_source === 'code') {
+    const config = loadConfig({ cwd: ctx.cwd, env: ctx.env, flags });
+    const token = requireSetting(config, 'api.token', 'Put BASE44_ACCESS_TOKEN=… in the .env file of this folder, or leave out --app-id.');
+    const api = createApiClient({ baseUrl: config.api.url, token, appId: config.api.appId, fetch: ctx.fetch });
+    const { schemas } = await api.describe();
+    const apiSchemas = Object.entries(schemas).map(([entity_name, entity_schema]) => ({ entity_name, entity_schema }));
+    result = runScan(project, { apiSchemas, now, cwd: ctx.cwd });
+  }
 
   let report = null;
   if (!flags.noReport) {
