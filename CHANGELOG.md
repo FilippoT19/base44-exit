@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- On a terminal, a line printed while another entity's progress line was showing ran into it
+  ("4 records✓ Coupon"). Every line now starts on a cleared line.
+
 ## 0.1.0
 
 The first release.

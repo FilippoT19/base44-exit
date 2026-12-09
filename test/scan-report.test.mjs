@@ -361,7 +361,7 @@ test('report.html is one self-contained page for light, dark and print', async (
   }
   assert.ok(
     shown(html).includes(
-      'Made by base44-exit 0.1.0, an open-source tool that is not affiliated with Base44. ' +
+      'Made by base44-exit 0.1.1, an open-source tool that is not affiliated with Base44. ' +
         'The counts come from the exported code, so check anything that matters against your Base44 dashboard.',
     ),
   );
@@ -374,7 +374,7 @@ test('the HTML report shows the summary, every section and every name', async ()
 
   assert.match(html, /<h1[^>]*>[^<]*Pedal &amp; Co\./);
   assert.ok(text.includes('1 December 2026'));
-  assert.ok(text.includes('base44-exit 0.1.0'));
+  assert.ok(text.includes('base44-exit 0.1.1'));
   assert.ok(text.includes(' 9 Entities 42 fields 6 Backend functions 208 lines 3 Automations 1 Agent 8 Pages 420 lines 5 Components 102 lines '));
   assert.ok(text.includes('The entity list was read from the entity files. The app uses version ^0.8.6 of the Base44 SDK.'));
 
@@ -660,7 +660,7 @@ test('report.md carries the same sections as Markdown tables', async () => {
 
   assert.match(markdown, /^# Pedal & Co\.: what still depends on Base44\n/);
   assert.ok(markdown.includes('2026-12-01'));
-  assert.ok(markdown.includes('base44-exit 0.1.0'));
+  assert.ok(markdown.includes('base44-exit 0.1.1'));
   assert.ok(markdown.endsWith('\n'));
   assert.doesNotMatch(markdown, /\n{3,}/);
 
@@ -749,7 +749,7 @@ test('report.md carries the same sections as Markdown tables', async () => {
   );
   assert.ok(markdown.includes('The values cannot be exported. Copy each one by hand'));
   assert.ok(markdown.trimEnd().endsWith('check anything that matters against your Base44 dashboard.'));
-  assert.match(markdown, /\n---\n\nMade by \[base44-exit\]\(https:\/\/github\.com\/FilippoT19\/base44-exit\) 0\.1\.0, an open-source tool that is not affiliated with Base44\./);
+  assert.match(markdown, /\n---\n\nMade by \[base44-exit\]\(https:\/\/github\.com\/FilippoT19\/base44-exit\) 0\.1\.1, an open-source tool that is not affiliated with Base44\./);
 
   const tableRows = markdown.split('\n').filter((line) => line.startsWith('| `'));
   const startingWith = (name) => tableRows.filter((line) => line.startsWith(`| \`${name}\` |`));

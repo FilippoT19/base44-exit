@@ -1,6 +1,6 @@
 {
   "name": "base44-exit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Move a Base44 app, its data and its files to a stack you own: scan the export, copy every record and file out through a read-only door, build the Supabase/Postgres database, then check by count that nothing was lost.",
   "keywords": [
     "base44",

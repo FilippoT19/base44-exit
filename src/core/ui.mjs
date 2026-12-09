@@ -57,8 +57,15 @@ export function createUi({ stdout, stderr, json = false, color = false, quiet = 
   }
 
   const silent = json || quiet;
-  const out = (text = '') => { if (!silent) stdout.write(`${text}\n`); };
-  const err = (text = '') => { stderr.write(`${text}\n`); };
+  // A progress line stays on the terminal until something else is printed. Whatever prints next
+  // wipes it first, whichever progress line it belongs to, so two lines never run into each other.
+  let progressShown = false;
+  const clearProgress = () => {
+    if (progressShown) stdout.write('\r\u001b[2K');
+    progressShown = false;
+  };
+  const out = (text = '') => { if (!silent) { clearProgress(); stdout.write(`${text}\n`); } };
+  const err = (text = '') => { clearProgress(); stderr.write(`${text}\n`); };
   const padTo = (text, size) => text + ' '.repeat(Math.max(0, size - width(text)));
   /** How wide a line may be: the terminal's width, never under 60 or over 120, and 100 when it is unknown. */
   const columns = Math.max(60, Math.min(Number(stdout.columns) || 100, 120));
@@ -127,16 +134,14 @@ export function createUi({ stdout, stderr, json = false, color = false, quiet = 
      */
     progress(label) {
       const live = !silent && stdout.isTTY === true;
-      let shown = false;
-      const clear = () => { if (live && shown) stdout.write('\r\u001b[2K'); shown = false; };
       return {
         update(text) {
           if (!live) return;
           stdout.write(`\r\u001b[2K${paint.dim('…')} ${label}  ${paint.dim(text)}`);
-          shown = true;
+          progressShown = true;
         },
-        done(text) { clear(); out(`${paint.green('✓')} ${label}  ${text}`); },
-        fail(text) { clear(); err(`${paint.red('✗')} ${label}  ${text}`); },
+        done(text) { out(`${paint.green('✓')} ${label}  ${text}`); },
+        fail(text) { err(`${paint.red('✗')} ${label}  ${text}`); },
       };
     },
 

@@ -3,6 +3,7 @@
 Move a Base44 app, its data and its files to a stack you own, and prove by count that nothing was
 left behind.
 
+[![npm](https://img.shields.io/npm/v/base44-exit.svg)](https://www.npmjs.com/package/base44-exit)
 [![CI](https://github.com/FilippoT19/base44-exit/actions/workflows/ci.yml/badge.svg)](https://github.com/FilippoT19/base44-exit/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 ![Node 20 or later](https://img.shields.io/badge/node-20%2B-brightgreen.svg)

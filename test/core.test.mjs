@@ -350,6 +350,21 @@ test('progress on a plain stream prints one final line', () => {
   assert.match(lines[0], /1,350 records/);
 });
 
+test('on a terminal, a line printed while another progress line shows starts on a clean line', () => {
+  // What a terminal shows: a carriage return goes back to the start of the line, and ESC[2K wipes it.
+  const screen = (raw) => raw.split('\n').map((line) => line.slice(line.lastIndexOf('\r') + 1).replaceAll('\u001b[2K', ''));
+  const out = sink(true);
+  const ui = createUi({ stdout: out, stderr: sink(), json: false, color: false, quiet: false });
+  const rental = ui.progress('Rental');
+  const coupon = ui.progress('Coupon');
+  rental.update('4 records');
+  coupon.done('no records');
+  rental.update('8 records');
+  ui.ok('a plain line');
+  rental.done('8 records');
+  assert.deepEqual(screen(out.text()).filter(Boolean), ['✓ Coupon  no records', '✓ a plain line', '✓ Rental  8 records']);
+});
+
 test('a dollar sign never leaves the quotes, so a name cannot end a dollar-quoted body', () => {
   assert.equal(pgLiteral('a$fn$ b'), "U&'a\\0024fn\\0024 b'");
   assert.equal(pgIdent('t$fn$'), 'U&"t\\0024fn\\0024"');

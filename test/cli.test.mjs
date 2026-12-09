@@ -42,9 +42,9 @@ test('no arguments shows the same help', async () => {
 test('--version prints the version in package.json', async () => {
   const io = fakeIo();
   assert.equal(await main(['--version'], io), 0);
-  assert.equal(io.stdout.text().trim(), '0.1.0');
+  assert.equal(io.stdout.text().trim(), '0.1.1');
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '0.1.0');
+  assert.equal(pkg.version, '0.1.1');
 });
 
 test('the project address used in the reports is the one in package.json', () => {

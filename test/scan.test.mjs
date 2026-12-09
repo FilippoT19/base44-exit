@@ -95,7 +95,7 @@ test('the sample matches its hand-written inventory', async () => {
 
 test('a result says which tool made it, when, and for which project', async () => {
   const result = await scanSample();
-  assert.deepEqual(result.tool, { name: 'base44-exit', version: '0.1.0' });
+  assert.deepEqual(result.tool, { name: 'base44-exit', version: '0.1.1' });
   assert.equal(result.scanned_at, '2026-12-01T12:00:00.000Z');
   assert.equal(result.project.name, 'Pedal & Co.');
   assert.equal(result.project.kind, 'dir');

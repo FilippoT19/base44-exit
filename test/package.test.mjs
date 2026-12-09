@@ -37,6 +37,7 @@ test('the README says what the project is and is not', () => {
   const readme = read('README.md');
   assert.match(readme, /^# base44-exit\n/);
   assert.match(readme, /not affiliated with Base44/);
+  assert.match(readme, /\[!\[npm\]\(https:\/\/img\.shields\.io\/npm\/v\/base44-exit\.svg\)\]\(https:\/\/www\.npmjs\.com\/package\/base44-exit\)/);
   assert.match(readme, /^npx base44-exit demo$/m);
   assert.match(readme, /^npx base44-exit scan \.\/my-app$/m);
   assert.match(readme, /^npm install -g base44-exit$/m);
