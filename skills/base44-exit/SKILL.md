@@ -10,8 +10,9 @@ command-line tool and a method that was used on a production app. The tool copie
 files and builds the database. The app itself (pages, logic, sign-in) is rebuilt area by area: that
 part is your work with the owner, and this skill tells you in what order and with which checks.
 
-Run the tool with `npx github:FilippoT19/base44-exit <command>`, or `npx base44-exit <command>` once
-it is installed in the project. It needs Node 20 or newer and nothing else.
+Run the tool with `npx --allow-git=all github:FilippoT19/base44-exit <command>` (npm 12 and later
+refuse a package fetched from git without that flag), or `npx base44-exit <command>` once it is
+installed in the project. It needs Node 20 or newer and nothing else.
 
 ## When to use this
 

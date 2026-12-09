@@ -37,7 +37,14 @@ test('the README says what the project is and is not', () => {
   const readme = read('README.md');
   assert.match(readme, /^# base44-exit\n/);
   assert.match(readme, /not affiliated with Base44/);
-  assert.match(readme, /npx github:FilippoT19\/base44-exit demo/);
+  assert.match(readme, /npx --allow-git=all github:FilippoT19\/base44-exit demo/);
+  // npm 12 and later refuse a package fetched from git unless the command allows it
+  for (const [file, text] of [['README.md', readme], ['skills/base44-exit/SKILL.md', read('skills', 'base44-exit', 'SKILL.md')]]) {
+    for (const line of text.split('\n').filter((candidate) => /(npx|npm install)[^\n]*github:FilippoT19\/base44-exit/.test(candidate))) {
+      assert.match(line, /--allow-git=all[^\n]* github:FilippoT19\/base44-exit/, `${file}: ${line}`);
+    }
+  }
+  assert.match(readme, /npm 12/);
   assert.match(readme, /\]\(docs\/assets\/scan\.svg\)/);
   assert.match(readme, /\]\(docs\/assets\/verify\.svg\)/);
   for (const figure of ['214', '204', '272', '79,925', '6,169']) assert.ok(readme.includes(figure), figure);

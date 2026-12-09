@@ -34,13 +34,13 @@ No account, no network, nothing installed for good. This runs every step against
 app on your own machine and shows the real output:
 
 ```bash
-npx github:FilippoT19/base44-exit demo
+npx --allow-git=all github:FilippoT19/base44-exit demo
 ```
 
 Then point it at your own exported code. It only reads files on your computer:
 
 ```bash
-npx github:FilippoT19/base44-exit scan ./my-app
+npx --allow-git=all github:FilippoT19/base44-exit scan ./my-app
 ```
 
 You get a report of what your app is made of, what still depends on Base44, and what replaces each
@@ -138,18 +138,28 @@ for the other route: take the data with certainty, and rebuild the app on founda
 
 It needs Node 20 or later, and nothing else.
 
-```bash
-npx github:FilippoT19/base44-exit demo
-```
-
-To have the short command the docs use:
+Run it straight from this repository:
 
 ```bash
-npm install -g github:FilippoT19/base44-exit
+npx --allow-git=all github:FilippoT19/base44-exit demo
 ```
 
-The docs write `npx base44-exit`. Until the package is on npm, either install it as above or put
-`github:FilippoT19/` in front of the name.
+Or install it once, to have the short command the docs use:
+
+```bash
+npm install -g --allow-git=all github:FilippoT19/base44-exit
+```
+
+About `--allow-git=all`: npm 12 and later refuse a package fetched from git unless the command
+allows it. Older versions of npm do not need the flag. The docs write `npx base44-exit`; until the
+package is on npm, install it as above first.
+
+Without npm at all, since there is nothing to install:
+
+```bash
+git clone https://github.com/FilippoT19/base44-exit.git
+node base44-exit/bin/base44-exit.mjs demo
+```
 
 **As a skill for Claude Code:**
 
