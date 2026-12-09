@@ -21,6 +21,27 @@ export function gitignoreEntry(dir, target, { folder = false } = {}) {
 }
 
 /**
+ * Whether the .gitignore of `dir` names a path, or one of the folders it lies in, line for line.
+ * This reads no patterns: it is what is left to go by on a computer where git is not installed.
+ *
+ * @param {string} dir
+ * @param {string} rel a path from `dir`, with forward slashes
+ * @returns {Promise<boolean>}
+ */
+export async function listedInGitignore(dir, rel) {
+  let text;
+  try {
+    text = await readFile(path.join(dir, '.gitignore'), 'utf8');
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+    return false;
+  }
+  const listed = new Set(text.split('\n').map(plain));
+  const parts = rel.split('/');
+  return parts.some((_, i) => listed.has(parts.slice(0, i + 1).join('/')));
+}
+
+/**
  * Make sure the .gitignore of a folder lists these entries. Lines that are already there, in any
  * spelling git reads the same way, are left alone; so is everything else in the file.
  *

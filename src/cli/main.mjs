@@ -37,7 +37,9 @@ function report(err, { ui, stdout, stderr, env, json }) {
   ui.fail(message);
   if (hint) ui.hint(hint);
   if (env.BASE44_EXIT_DEBUG && err?.stack) stderr.write(`${err.stack}\n`);
-  if (json) stdout.write(`${JSON.stringify({ error: hint ? { message, hint } : { message } }, null, 2)}\n`);
+  // A command that got part of its work done hands that over with the failure (`result`).
+  const done = typeof err?.result === 'object' && err.result !== null ? err.result : {};
+  if (json) stdout.write(`${JSON.stringify({ ...done, error: hint ? { message, hint } : { message } }, null, 2)}\n`);
   return code;
 }
 
