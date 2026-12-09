@@ -33,7 +33,8 @@
     "skills",
     "docs",
     "templates",
-    ".claude-plugin"
+    ".claude-plugin",
+    "!docs/assets/demo.gif"
   ],
   "scripts": {
     "test": "node scripts/test.mjs"

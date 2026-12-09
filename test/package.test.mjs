@@ -29,6 +29,8 @@ test('the package holds what a user needs and nothing else', () => {
     assert.doesNotMatch(file, /^(test|scripts|\.github|node_modules|\.superpowers)\//, file);
     assert.doesNotMatch(file, /(^|\/)(\.DS_Store|\.env|package-lock\.json)$|\.tgz$/, file);
   }
+  // the README's GIF is for GitHub and npm's page, which shows it from the repository; installs do not need it
+  assert.ok(!files.includes('docs/assets/demo.gif'), 'the demo GIF is not in the package');
   assert.ok(pack.size < 1024 * 1024, `the package is ${pack.size} bytes`);
   assert.ok(pack.unpackedSize < 4 * 1024 * 1024, `unpacked it is ${pack.unpackedSize} bytes`);
 });
@@ -54,6 +56,10 @@ test('the README says what the project is and is not', () => {
   assert.match(readme, /It contacts your Base44 app, the hosts your files are stored on, and your Supabase project, and nothing else\./);
   assert.match(readme, /\| The door, reading page by page, /);
   assert.match(readme, /\| Count checks, the check that joins each page to the one before while records change, /);
+  // the moving picture comes first, right under the badges; the still pictures follow further down
+  const gif = readme.indexOf('](docs/assets/demo.gif)');
+  assert.ok(gif > 0 && gif < readme.indexOf('## Why'), 'the demo GIF is above the first section');
+  assert.ok(readme.indexOf('](docs/assets/scan.svg)') > readme.indexOf('npx base44-exit scan ./my-app'), 'the scan picture follows the scan command');
   assert.match(readme, /\]\(docs\/assets\/scan\.svg\)/);
   assert.match(readme, /\]\(docs\/assets\/verify\.svg\)/);
   for (const figure of ['214', '204', '272', '79,925', '6,169']) assert.ok(readme.includes(figure), figure);

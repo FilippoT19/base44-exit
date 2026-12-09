@@ -9,7 +9,7 @@ left behind.
 ![Node 20 or later](https://img.shields.io/badge/node-20%2B-brightgreen.svg)
 ![No runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)
 
-![What base44-exit scan prints for the sample app](docs/assets/scan.svg)
+![npx base44-exit demo running every step against a made-up sample app](docs/assets/demo.gif)
 
 A command-line tool, a skill for AI coding agents, and a playbook. They come from the migration of
 a production multi-tenant B2B app from Base44 to Vercel, Supabase and GitHub.
@@ -46,6 +46,8 @@ npx base44-exit scan ./my-app
 
 You get a report of what your app is made of, what still depends on Base44, and what replaces each
 part.
+
+![What base44-exit scan prints for the sample app](docs/assets/scan.svg)
 
 ## The four steps
 
