@@ -149,6 +149,7 @@ test('a full pull through the door copies every record', async (t) => {
       deleted_detected: 0,
       rereads: 0,
       last_days: null,
+      held_since: null,
       file: entity,
     }, entity);
   }
@@ -688,6 +689,7 @@ test('--last-days limits one entity', async (t) => {
   assert.deepEqual(limited.run.errors, []);
   assert.equal(limited.entities.Rental.count, recent.length);
   assert.equal(limited.entities.Rental.last_days, 30);
+  assert.equal(limited.entities.Rental.held_since, cutoff);
   assert.equal(limited.entities.Rental.source_count, null, 'no count to compare a part with');
   assert.equal(limited.entities.Rental.count_match, null);
   assert.equal(limited.entities.Customer.count, 180, 'the other entities are whole');

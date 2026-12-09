@@ -347,6 +347,8 @@ export async function runPull({
           deleted_detected: (held ? prior.deleted_detected ?? 0 : 0) + deleted,
           rereads,
           last_days: days,
+          // From which change on the folder holds the entity: null means all of it. `verify` counts with it.
+          held_since: incremental ? prior.held_since ?? null : since ?? null,
           file: exp.stem(name),
         };
         manifest.entities[name] = entry;
