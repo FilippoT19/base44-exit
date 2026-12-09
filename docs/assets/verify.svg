@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="964" height="406" viewBox="0 0 964 406" role="img" aria-label="Terminal: base44-exit verify">
+<style>
+  .window { fill: #1f2430; }
+  .bar { fill: #2a3042; }
+  text { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; fill: #d5d9e2; white-space: pre; }
+  .title { fill: #8f97aa; }
+  .bold { font-weight: 600; fill: #ffffff; }
+  .dim { fill: #8a92a6; }
+  .red { fill: #f28b8b; }
+  .green { fill: #8fd4a0; }
+  .yellow { fill: #e8c574; }
+  .cyan { fill: #7ecbe3; }
+</style>
+<rect class="window" width="964" height="406" rx="10"/>
+<path class="bar" d="M0 10a10 10 0 0 1 10-10h944a10 10 0 0 1 10 10v24H0z"/>
+<text class="title" x="18" y="22">base44-exit verify</text>
+<text x="18" y="58" textLength="160" lengthAdjust="spacing" xml:space="preserve"><tspan class="dim">$</tspan> <tspan class="bold">base44-exit verify</tspan></text>
+<text x="18" y="96" textLength="256" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan> Counting on Base44  9 entities</text>
+<text x="18" y="134" textLength="432" lengthAdjust="spacing" xml:space="preserve">   <tspan class="bold">Entity</tspan>          <tspan class="bold">Base44</tspan>  <tspan class="bold">Folder</tspan>  <tspan class="bold">Landing zone</tspan>  <tspan class="bold">Table</tspan></text>
+<text x="18" y="153" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="dim">─  ──────────────  ──────  ──────  ────────────  ─────</tspan></text>
+<text x="18" y="172" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  AppSetting           4       4             4      4</text>
+<text x="18" y="191" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  Bike                24      24            24     24</text>
+<text x="18" y="210" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  Coupon               0       0             0      0</text>
+<text x="18" y="229" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  Customer           180     180           180    180</text>
+<text x="18" y="248" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  Location             3       3             3      3</text>
+<text x="18" y="267" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  MaintenanceLog      45      45            45     45</text>
+<text x="18" y="286" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  Rental           1,350   1,350         1,350  1,350</text>
+<text x="18" y="305" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  Review             240     240           240    240</text>
+<text x="18" y="324" textLength="432" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan>  User                60      60            60     60</text>
+<text x="18" y="362" textLength="928" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan> Verified: 1,906 records in 9 entities are the same on Base44, in the folder, in the landing zone and in the tables</text>
+<text x="18" y="381" textLength="304" lengthAdjust="spacing" xml:space="preserve"><tspan class="green">✓</tspan> Wrote base44-export/report/verify.md</text>
+</svg>

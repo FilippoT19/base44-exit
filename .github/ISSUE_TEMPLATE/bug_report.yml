@@ -1,0 +1,50 @@
+name: Something went wrong
+description: A command failed, or did something you did not expect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a data file, a real key, or the address of a real app.** The output with
+        `--json` and a description of the data's shape are enough. If you can reproduce it with
+        `base44-exit demo`, say so: that is the quickest way to a fix.
+  - type: input
+    id: command
+    attributes:
+      label: The command you ran
+      placeholder: base44-exit pull --full
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The output, with real names and addresses replaced. Add `--json` if you can.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of `base44-exit --version` and `node --version`, and your operating system.
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: Base44 SDK version in the exported app
+      description: From the app's package.json, if you know it.
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before you send
+      options:
+        - label: Nothing here is real data, a real key or a real app address.
+          required: true

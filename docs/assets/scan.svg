@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="824" viewBox="0 0 828 824" role="img" aria-label="Terminal: base44-exit scan">
+<style>
+  .window { fill: #1f2430; }
+  .bar { fill: #2a3042; }
+  text { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; fill: #d5d9e2; white-space: pre; }
+  .title { fill: #8f97aa; }
+  .bold { font-weight: 600; fill: #ffffff; }
+  .dim { fill: #8a92a6; }
+  .red { fill: #f28b8b; }
+  .green { fill: #8fd4a0; }
+  .yellow { fill: #e8c574; }
+  .cyan { fill: #7ecbe3; }
+</style>
+<rect class="window" width="828" height="824" rx="10"/>
+<path class="bar" d="M0 10a10 10 0 0 1 10-10h808a10 10 0 0 1 10 10v24H0z"/>
+<text class="title" x="18" y="22">base44-exit scan</text>
+<text x="18" y="58" textLength="216" lengthAdjust="spacing" xml:space="preserve"><tspan class="dim">$</tspan> <tspan class="bold">base44-exit scan ./my-app</tspan></text>
+<text x="18" y="96" textLength="328" lengthAdjust="spacing" xml:space="preserve"><tspan class="bold">Pedal &amp; Co.: what still depends on Base44</tspan></text>
+<text x="18" y="134" textLength="304" lengthAdjust="spacing" xml:space="preserve">  Entities                9  42 fields</text>
+<text x="18" y="153" textLength="304" lengthAdjust="spacing" xml:space="preserve">  Backend functions       6  208 lines</text>
+<text x="18" y="172" textLength="216" lengthAdjust="spacing" xml:space="preserve">  Automations             3</text>
+<text x="18" y="191" textLength="216" lengthAdjust="spacing" xml:space="preserve">  Agents                  1</text>
+<text x="18" y="210" textLength="304" lengthAdjust="spacing" xml:space="preserve">  Pages                   8  420 lines</text>
+<text x="18" y="229" textLength="304" lengthAdjust="spacing" xml:space="preserve">  Components              5  102 lines</text>
+<text x="18" y="248" textLength="216" lengthAdjust="spacing" xml:space="preserve">  Base44 SDK         ^0.8.6</text>
+<text x="18" y="267" textLength="392" lengthAdjust="spacing" xml:space="preserve">  <tspan class="dim">The entity list was read from the entity files.</tspan></text>
+<text x="18" y="305" textLength="376" lengthAdjust="spacing" xml:space="preserve"><tspan class="bold">What still runs on Base44, and what replaces it</tspan></text>
+<text x="18" y="324" textLength="648" lengthAdjust="spacing" xml:space="preserve"><tspan class="dim">  (11 services follow here, each with what replaces it; left out of this picture)</tspan></text>
+<text x="18" y="362" textLength="104" lengthAdjust="spacing" xml:space="preserve"><tspan class="bold">What to watch</tspan></text>
+<text x="18" y="381" textLength="792" lengthAdjust="spacing" xml:space="preserve">  <tspan class="yellow">!</tspan> 3 entities have no access rules, or rules that allow everything. On Base44 a missing rule means</text>
+<text x="18" y="400" textLength="784" lengthAdjust="spacing" xml:space="preserve">    allowed, so every user of the app can read and change every record here. Decide who should see</text>
+<text x="18" y="419" textLength="312" lengthAdjust="spacing" xml:space="preserve">    them before the tables are created.</text>
+<text x="18" y="438" textLength="208" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">Bike, Coupon, Review</tspan></text>
+<text x="18" y="457" textLength="768" lengthAdjust="spacing" xml:space="preserve">  <tspan class="yellow">!</tspan> 4 entities limit who can read them. An access token only sees the rows its user may read, so</text>
+<text x="18" y="476" textLength="768" lengthAdjust="spacing" xml:space="preserve">    counts and copies taken that way come out short. The door reads as the service role and sees</text>
+<text x="18" y="495" textLength="112" lengthAdjust="spacing" xml:space="preserve">    every row.</text>
+<text x="18" y="514" textLength="400" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">AppSetting, Customer, MaintenanceLog, Rental</tspan></text>
+<text x="18" y="533" textLength="792" lengthAdjust="spacing" xml:space="preserve">  <tspan class="yellow">!</tspan> 4 functions use the service role, which bypasses every access rule. On your own stack they need</text>
+<text x="18" y="552" textLength="456" lengthAdjust="spacing" xml:space="preserve">    the secret key and their own check of who is calling.</text>
+<text x="18" y="571" textLength="512" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">createCheckout, monthlyReport, sendReminder, stripeWebhook</tspan></text>
+<text x="18" y="590" textLength="744" lengthAdjust="spacing" xml:space="preserve">  <tspan class="yellow">!</tspan> 1 file uses private uploads (UploadPrivateFile). Private files are reached through signed</text>
+<text x="18" y="609" textLength="648" lengthAdjust="spacing" xml:space="preserve">    addresses that expire, so they need their own copy step and a private bucket.</text>
+<text x="18" y="628" textLength="240" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">src/pages/AdminBikes.jsx</tspan></text>
+<text x="18" y="647" textLength="776" lengthAdjust="spacing" xml:space="preserve">  <tspan class="dim">·</tspan> 3 secrets are read by the backend functions. The values cannot be exported: copy them by hand</text>
+<text x="18" y="666" textLength="488" lengthAdjust="spacing" xml:space="preserve">    from the Base44 dashboard into your new function secrets.</text>
+<text x="18" y="685" textLength="520" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">SLACK_WEBHOOK_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET</tspan></text>
+<text x="18" y="704" textLength="752" lengthAdjust="spacing" xml:space="preserve">  <tspan class="dim">·</tspan> 1 function is called by nothing in the code. Each may be a webhook or scheduled job set up</text>
+<text x="18" y="723" textLength="568" lengthAdjust="spacing" xml:space="preserve">    outside the code, so check the dashboard before leaving one behind.</text>
+<text x="18" y="742" textLength="152" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">stripeWebhook</tspan></text>
+<text x="18" y="761" textLength="776" lengthAdjust="spacing" xml:space="preserve">  <tspan class="dim">·</tspan> 1 entity is never referenced in the code: a candidate not to migrate. Confirm with the record</text>
+<text x="18" y="780" textLength="488" lengthAdjust="spacing" xml:space="preserve">    counts after "base44-exit pull" before dropping anything.</text>
+<text x="18" y="799" textLength="96" lengthAdjust="spacing" xml:space="preserve">      <tspan class="dim">Coupon</tspan></text>
+</svg>

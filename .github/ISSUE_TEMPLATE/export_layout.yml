@@ -1,0 +1,48 @@
+name: The scan did not understand my export
+description: Entities, functions or pages were missed, or counted wrongly.
+labels: [scanner]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Exports differ from app to app and change over time. To teach the scanner a new layout we
+        need its **shape**, not its contents. Please do not paste code that is not yours to share,
+        and never a data file.
+  - type: textarea
+    id: tree
+    attributes:
+      label: The folders of the export
+      description: Two or three levels deep is enough, for example the output of `find . -maxdepth 3 -type d -not -path './node_modules*'`. Rename anything that identifies the app.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: missed
+    attributes:
+      label: What was missed or wrong
+      description: For example "entities are in src/api/entities/*.json and none was found".
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: The summary the scan printed
+      description: The first block of `base44-exit scan`, or the `summary` part of `--json`.
+      render: text
+  - type: input
+    id: how
+    attributes:
+      label: How the code was exported
+      placeholder: zip from the editor / GitHub sync / base44 eject
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When it was exported
+      placeholder: December 2026
+  - type: input
+    id: sdk
+    attributes:
+      label: Base44 SDK version
+      description: From the export's package.json.

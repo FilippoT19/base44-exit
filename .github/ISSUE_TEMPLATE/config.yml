@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security problem
+    url: https://github.com/FilippoT19/base44-exit/security/advisories/new
+    about: Report it privately, not as an issue.
+  - name: How do I migrate my app?
+    url: https://github.com/FilippoT19/base44-exit/blob/main/docs/README.md
+    about: The playbook, starting with a page for people who do not write code.
