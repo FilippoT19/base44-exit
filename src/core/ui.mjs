@@ -14,6 +14,33 @@ export function width(text) {
   return [...String(text).replace(ANSI, '')].length;
 }
 
+/** Text that came from a file or from the network may hold anything. Control characters must not reach the terminal. */
+export function safe(value) {
+  return String(value).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ');
+}
+
+/**
+ * Break text into lines no longer than `width`, at spaces. A word longer than a line stays whole.
+ *
+ * @param {string} text
+ * @param {number} width
+ * @returns {string[]}
+ */
+export function wrap(text, width) {
+  const lines = [];
+  let line = '';
+  for (const word of String(text).split(' ').filter(Boolean)) {
+    if (line !== '' && line.length + 1 + word.length > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line === '' ? word : `${line} ${word}`;
+    }
+  }
+  if (line !== '') lines.push(line);
+  return lines;
+}
+
 /**
  * Everything a command prints goes through here.
  *
@@ -33,14 +60,24 @@ export function createUi({ stdout, stderr, json = false, color = false, quiet = 
   const out = (text = '') => { if (!silent) stdout.write(`${text}\n`); };
   const err = (text = '') => { stderr.write(`${text}\n`); };
   const padTo = (text, size) => text + ' '.repeat(Math.max(0, size - width(text)));
+  /** How wide a line may be: the terminal's width, never under 60 or over 120, and 100 when it is unknown. */
+  const columns = Math.max(60, Math.min(Number(stdout.columns) || 100, 120));
 
   return {
     paint,
     json,
-    /** How wide a line may be: the terminal's width, never under 60 or over 120, and 100 when it is unknown. */
-    columns: Math.max(60, Math.min(Number(stdout.columns) || 100, 120)),
+    columns,
     /** A plain line. */
     line: out,
+    /** Text wrapped to the width of the terminal, every line indented by `indent` spaces. */
+    text(words, { indent = 0, style = (line) => line } = {}) {
+      for (const line of wrap(words, columns - indent)) out(`${' '.repeat(indent)}${style(line)}`);
+    },
+    /**
+     * The very thing a command was asked to print, exactly as it is, so that it can be piped into a
+     * file. --quiet does not silence it; with --json it is left out, because the result carries it.
+     */
+    write(exact) { if (!json) stdout.write(exact); },
     heading(text) { out(); out(paint.bold(text)); },
     ok(text) { out(`${paint.green('✓')} ${text}`); },
     info(text) { out(`${paint.cyan('→')} ${text}`); },

@@ -1,0 +1,203 @@
+// @ts-nocheck
+//
+// The export door of base44-exit __VERSION__  (https://github.com/FilippoT19/base44-exit)
+//
+// A backend function for your own Base44 app. It lets "base44-exit pull" copy your records out.
+//   - It only reads. There is no call in this file that creates, changes or removes a record.
+//   - It reads only the entities listed in ENTITIES below.
+//   - It answers only a caller that sends the key you chose, in the x-api-key header.
+//
+// To switch it on:
+//   1. Add this file to your app as a backend function called __FUNCTION__.
+//   2. Add a secret named MIGRATION_API_KEY to the app, 24 characters or longer.
+//   3. Publish the app.
+// To switch it off, remove the secret or remove this function.
+//
+// The file is plain JavaScript on purpose (hence the first line): base44-exit runs this very file
+// in its own tests.
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.65';
+
+const CONTRACT = 'base44-exit/1';
+const ENTITIES = __ENTITIES__;
+const REDACT = __REDACT__;
+
+const MAX_LIMIT = 5000;
+const DEFAULT_LIMIT = 1000;
+const SHORTEST_KEY = 24;
+const REDACTED = '[redacted]';
+
+// A field with one of these words in its name is treated as a secret: api_token, clientSecret,
+// Password, authtoken. A longer word that only starts the same way is not: secretary, tokens_used.
+const SECRET_WORD = 'password|passwd|secret|token|api[_\\-\\s]?key|private[_\\-\\s]?key';
+const SECRET_NAME = new RegExp('(?:^|[^a-z])(?:' + SECRET_WORD + ')(?:$|[^a-z])|(?:' + SECRET_WORD + ')$', 'i');
+
+function answer(status, body) {
+  return new Response(JSON.stringify({ contract: CONTRACT, ...body }), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+// Compares every byte and never stops at the first difference, so that the time it takes says
+// nothing about the key.
+function sameText(given, expected) {
+  const a = new TextEncoder().encode(given);
+  const b = new TextEncoder().encode(expected);
+  let difference = a.length ^ b.length;
+  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i % b.length];
+  return difference === 0;
+}
+
+// A whole number from the request, kept between min and max; the fallback when it is no number.
+function wholeNumber(value, fallback, min, max) {
+  let number = NaN;
+  if (typeof value === 'number') number = value;
+  else if (typeof value === 'string' && value.trim() !== '') number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, Math.floor(number)));
+}
+
+function looksSecret(name) {
+  return SECRET_NAME.test(name.replace(/([a-z0-9])([A-Z])/g, '$1_$2'));
+}
+
+// A copy of a value with its secrets replaced. `origin` is the field where the secret began, once
+// inside one; `found` collects those fields.
+function hide(value, path, origin, found) {
+  if (Array.isArray(value)) return value.map((item) => hide(item, path, origin, found));
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => {
+        const here = path === '' ? key : path + '.' + key;
+        return [key, hide(inner, here, origin !== null ? origin : looksSecret(key) ? here : null, found)];
+      }),
+    );
+  }
+  if (origin === null) return value;
+  if ((typeof value === 'string' && value !== '') || typeof value === 'number') {
+    found.add(origin);
+    return REDACTED;
+  }
+  return value;
+}
+
+function prepare(rows) {
+  if (!REDACT) return { items: rows, redacted: [] };
+  const found = new Set();
+  const items = rows.map((row) => hide(row, '', null, found));
+  return { items, redacted: [...found].sort() };
+}
+
+// How many records match. If the SDK cannot count, the records are read and counted instead.
+async function countRecords(table, query) {
+  try {
+    const count = await table.count(query);
+    if (Number.isInteger(count) && count >= 0) return count;
+  } catch {
+    // counted by reading, below
+  }
+  let total = 0;
+  for (;;) {
+    const rows = await table.filter(query, 'updated_date', MAX_LIMIT, total);
+    if (!Array.isArray(rows)) throw new Error('The Base44 SDK did not return a list of records.');
+    total += rows.length;
+    if (rows.length < MAX_LIMIT) return total;
+  }
+}
+
+// One sentence for the caller, never a stack trace.
+function reason(error) {
+  const text = error && typeof error.message === 'string' && error.message !== '' ? error.message : String(error);
+  return text.split('\n')[0].slice(0, 300);
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') {
+    return answer(405, { error: 'method_not_allowed', message: 'Send a POST request with a JSON body.' });
+  }
+
+  const secret = Deno.env.get('MIGRATION_API_KEY') || '';
+  if (secret.length < SHORTEST_KEY) {
+    return answer(503, {
+      error: 'door_not_configured',
+      message: 'This door is switched off. Add a secret named MIGRATION_API_KEY to the app, 24 characters or longer.',
+    });
+  }
+  if (!sameText(req.headers.get('x-api-key') || '', secret)) {
+    return answer(401, { error: 'unauthorized', message: 'The x-api-key header is missing or is not the right key.' });
+  }
+
+  let body = null;
+  try {
+    body = await req.json();
+  } catch {
+    // no body, or one that is not JSON: answered like an empty request
+  }
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) body = {};
+
+  const entity = body.entity;
+  if (entity === undefined || entity === null) {
+    return answer(200, {
+      entities: ENTITIES,
+      redacts: REDACT,
+      capabilities: { count: true, cursor: true },
+      max_limit: MAX_LIMIT,
+    });
+  }
+  if (typeof entity !== 'string' || !ENTITIES.includes(entity)) {
+    return answer(400, {
+      error: 'unknown_entity',
+      message: 'This door does not serve that entity. Send an empty request to see the ones it serves.',
+      entities: ENTITIES,
+    });
+  }
+
+  try {
+    const base44 = createClientFromRequest(req);
+    // The service role, so that the app's read rules do not hide rows from the copy.
+    const table = base44.asServiceRole.entities[entity];
+    const since = typeof body.updated_since === 'string' && body.updated_since !== '' ? body.updated_since : null;
+    const query = since === null ? {} : { updated_date: { $gt: since } };
+
+    if (body.count === true) {
+      return answer(200, { entity, count: await countRecords(table, query) });
+    }
+
+    const limit = wholeNumber(body.limit, DEFAULT_LIMIT, 1, MAX_LIMIT);
+
+    if (body.cursor !== undefined) {
+      const cursor = typeof body.cursor === 'string' && body.cursor !== '' ? body.cursor : null;
+      const page = await table.filter(query, { cursor, limit, sort: 'updated_date' });
+      if (page === null || typeof page !== 'object' || !Array.isArray(page.items)) {
+        throw new Error('The Base44 SDK did not return a page of records for a cursor.');
+      }
+      const more = page.has_more === true && typeof page.next_cursor === 'string' && page.next_cursor !== '';
+      const kept = prepare(page.items);
+      return answer(200, {
+        entity,
+        items: kept.items,
+        has_more: more,
+        next_cursor: more ? page.next_cursor : null,
+        redacted: kept.redacted,
+      });
+    }
+
+    // One row more than was asked for tells whether another page follows.
+    const skip = wholeNumber(body.skip, 0, 0, Number.MAX_SAFE_INTEGER);
+    const ask = Math.min(limit + 1, MAX_LIMIT);
+    const rows = await table.filter(query, 'updated_date', ask, skip);
+    if (!Array.isArray(rows)) throw new Error('The Base44 SDK did not return a list of records.');
+    const more = ask > limit ? rows.length > limit : rows.length === limit;
+    const kept = prepare(rows.slice(0, limit));
+    return answer(200, {
+      entity,
+      items: kept.items,
+      has_more: more,
+      next_skip: skip + kept.items.length,
+      redacted: kept.redacted,
+    });
+  } catch (error) {
+    return answer(500, { error: 'door_error', message: reason(error) });
+  }
+});

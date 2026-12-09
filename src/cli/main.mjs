@@ -1,4 +1,8 @@
+import { statSync } from 'node:fs';
+import path from 'node:path';
+
 import { parseCommandLine } from '../core/args.mjs';
+import { loadDotEnv } from '../core/config.mjs';
 import { Failure, UsageError } from '../core/errors.mjs';
 import { createUi } from '../core/ui.mjs';
 import { VERSION } from '../version.mjs';
@@ -81,11 +85,20 @@ export async function main(argv, io = {}) {
   }
 
   try {
+    // Secrets come from the environment, and from a .env file for whatever the environment lacks.
+    const envFile = path.resolve(cwd, flags.envFile ?? '.env');
+    if (flags.envFile !== undefined && !(flags.envFile.trim() !== '' && statSync(envFile, { throwIfNoEntry: false })?.isFile())) {
+      throw new UsageError(`There is no file at ${flags.envFile === '' ? 'the path given with --env-file' : flags.envFile}.`, {
+        hint: 'Check the path given with --env-file. Without that option, base44-exit reads .env in this folder if there is one.',
+      });
+    }
+
     const { run } = await commands[command].load();
     const result = await run({
       args: { positionals, flags },
       ui,
-      env,
+      env: loadDotEnv(envFile, env),
+      envFile,
       cwd,
       fetch: io.fetch ?? globalThis.fetch,
       now: io.now ?? (() => new Date()),

@@ -1,27 +1,9 @@
+import { safe, wrap } from '../../core/ui.mjs';
 import { HEADLINE, levelOf, number, sourceSentence, summaryRows } from './words.mjs';
 
 /** A list of names longer than this is cut to its first few in the terminal. The reports have them all. */
 const NAMES_IN_FULL = 10;
 const NAMES_WHEN_CUT = 8;
-
-/** Text from the scanned code may hold anything. Control characters must not reach the terminal. */
-const safe = (value) => String(value).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ');
-
-/** Break text into lines no longer than `width`, at spaces. A word longer than a line stays whole. */
-function wrap(text, width) {
-  const lines = [];
-  let line = '';
-  for (const word of String(text).split(' ').filter(Boolean)) {
-    if (line !== '' && line.length + 1 + word.length > width) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = line === '' ? word : `${line} ${word}`;
-    }
-  }
-  if (line !== '') lines.push(line);
-  return lines;
-}
 
 /** A label followed by its detail. The label stays in one piece; the detail wraps under it. */
 function labelled(label, detail, width) {

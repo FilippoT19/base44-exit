@@ -4,6 +4,30 @@ const ENTRY = /^(.+)\/(entry|index)\.[^./]+$/i;
 const FLAT = /^([^/]+)\.[^./]+$/;
 
 /**
+ * Where a new function belongs in a project: next to the functions it already has, laid out the way
+ * most of them are. With no function to go by, it is today's layout, `base44/functions/<name>/entry.ts`.
+ *
+ * @param {string} name
+ * @param {{file: string, style: 'folder'|'flat'}[]} [existing] the functions found in the project
+ * @returns {string} a path relative to the project, with forward slashes
+ */
+export function functionFileFor(name, existing = []) {
+  const votes = new Map();
+  for (const fn of existing) {
+    const root = FUNCTIONS_ROOT.exec(fn.file);
+    if (!root) continue;
+    const folder = fn.file.slice(0, fn.file.length - root[1].length);
+    const file = fn.style === 'flat' ? `${folder}${name}${fn.file.slice(fn.file.lastIndexOf('.'))}` : `${folder}${name}/entry.ts`;
+    votes.set(file, (votes.get(file) ?? 0) + 1);
+  }
+  let best = null;
+  for (const [file, count] of votes) {
+    if (best === null || count > best.count) best = { file, count };
+  }
+  return best === null ? `base44/functions/${name}/entry.ts` : best.file;
+}
+
+/**
  * Find the backend functions among a project's code files.
  *
  * A function is `functions/<name>/entry.ts` (the current layout; `index.ts` is accepted as well, and

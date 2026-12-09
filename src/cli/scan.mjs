@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { loadConfig } from '../core/config.mjs';
 import { Failure, UsageError } from '../core/errors.mjs';
 import { writeFileAtomic } from '../core/fsx.mjs';
 import { runScan } from '../scan/analyze.mjs';
@@ -32,7 +33,9 @@ function reportFiles(result) {
  */
 export async function run(ctx) {
   const { positionals, flags } = ctx.args;
-  if (positionals.length === 0) {
+  // With no path, the project named in the config file. A path that was typed never needs that file.
+  const target = positionals[0] ?? loadConfig({ cwd: ctx.cwd, env: ctx.env, flags }).project;
+  if (!target) {
     throw new UsageError('Pass the folder or the .zip file that holds the code you exported from Base44.', {
       hint: 'For example: base44-exit scan ./my-app    To try it on a made-up app first: base44-exit demo',
     });
@@ -49,7 +52,7 @@ export async function run(ctx) {
     throw new UsageError('--out needs the name of a folder for the report.', { hint: `For example: --out ${DEFAULT_OUT}` });
   }
 
-  const project = await openProject(path.resolve(ctx.cwd, positionals[0]));
+  const project = await openProject(path.resolve(ctx.cwd, target));
   const result = runScan(project, { now: ctx.now(), cwd: ctx.cwd });
 
   let report = null;

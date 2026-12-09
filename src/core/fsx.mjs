@@ -105,12 +105,13 @@ export async function countLines(file) {
  *
  * @param {string} file
  * @param {string|Buffer} data
+ * @param {{mode?: number}} [options] `mode` sets who may read the file, from the moment it exists
  */
-export async function writeFileAtomic(file, data) {
+export async function writeFileAtomic(file, data, { mode } = {}) {
   await mkdir(path.dirname(file), { recursive: true });
   const temp = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
   try {
-    await writeFile(temp, data);
+    await writeFile(temp, data, mode === undefined ? undefined : { mode });
     await rename(temp, file);
   } catch (err) {
     await rm(temp, { force: true });

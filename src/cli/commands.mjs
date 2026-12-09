@@ -19,8 +19,8 @@ export const COMMANDS = {
     summary: 'Read an exported Base44 project and report what still depends on Base44',
     usage: 'scan [path]',
     details: [
-      'path is the folder, or the .zip, of the code you exported from Base44.',
-      'Nothing is sent anywhere: the scan only reads files on this computer.',
+      'path is the folder, or the .zip, of the code you exported from Base44. Without it, the config',
+      'file says where the project is. Nothing is sent anywhere: the scan only reads files on this computer.',
     ],
     examples: ['base44-exit scan ./my-app', 'base44-exit scan ./my-app.zip --out ./report', 'base44-exit scan ./my-app --json'],
     options: {
@@ -47,11 +47,16 @@ export const COMMANDS = {
     group: 'Copy your data out',
     summary: 'Create the config file and .env.example in this folder',
     usage: 'init',
+    details: [
+      'Writes base44-exit.config.json and .env.example, and adds .env and the export folder to .gitignore.',
+      'Secrets never go in the config file: they go in .env. Nothing that is already there is replaced.',
+    ],
+    examples: ['base44-exit init', 'base44-exit init --project ./my-app'],
     options: {
       project: { type: 'string', value: 'dir', help: 'Folder of your exported Base44 project' },
       'door-url': DOOR_URL,
       'supabase-url': SUPABASE_URL,
-      force: { type: 'boolean', help: 'Replace an existing config file' },
+      force: { type: 'boolean', help: 'Replace an existing config file with a new one' },
     },
     load: () => import('./init.mjs'),
   },
@@ -63,11 +68,13 @@ export const COMMANDS = {
     details: [
       'The "door" is a small backend function you add to your own Base44 app. It can only read,',
       'only the entities you list, and only for a caller that knows its key.',
+      'project is the folder, or the .zip, of your exported code; without it, the config file says where',
+      'it is. The command writes the file and makes the key. It changes nothing on Base44.',
     ],
     examples: ['base44-exit door ./my-app', 'base44-exit door --entities Customer,Order --print'],
     options: {
-      entities: { type: 'string', value: 'A,B', help: 'Entity names, when there is no exported project to read them from' },
-      out: { type: 'string', value: 'file', help: 'Where to write the function file' },
+      entities: { type: 'string', value: 'A,B', help: 'The entities to serve, instead of the ones found in the project (User is always added)' },
+      out: { type: 'string', value: 'file', help: 'Where to write the function file (default: in the project, next to its other functions)' },
       function: { type: 'string', value: 'name', help: 'Name of the function', default: 'exportEntities' },
       'no-redact': { type: 'boolean', help: 'Send secret-looking fields as they are instead of "[redacted]"' },
       'no-env': { type: 'boolean', help: 'Print the key instead of saving it to .env' },
