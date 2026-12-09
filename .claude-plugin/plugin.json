@@ -1,0 +1,12 @@
+{
+  "name": "base44-exit",
+  "description": "Move a Base44 app, its data and its files to a stack you own. A skill that runs the migration the proven way, with the base44-exit command-line tool: scan, copy out, build the database, verify by count, cut over.",
+  "version": "0.1.0",
+  "author": {
+    "name": "FilippoT19"
+  },
+  "homepage": "https://github.com/FilippoT19/base44-exit#readme",
+  "repository": "https://github.com/FilippoT19/base44-exit",
+  "license": "MIT",
+  "keywords": ["base44", "migration", "supabase", "postgres", "export"]
+}

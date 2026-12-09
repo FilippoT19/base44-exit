@@ -1,0 +1,14 @@
+{
+  "name": "base44-exit",
+  "description": "The base44-exit plugin: a skill and a command-line tool for moving an app, its data and its files off Base44.",
+  "owner": {
+    "name": "FilippoT19"
+  },
+  "plugins": [
+    {
+      "name": "base44-exit",
+      "source": "./",
+      "description": "Move a Base44 app, its data and its files to a stack you own. A skill that runs the migration the proven way, with the base44-exit command-line tool: scan, copy out, build the database, verify by count, cut over."
+    }
+  ]
+}
