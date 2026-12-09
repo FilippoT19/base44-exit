@@ -780,21 +780,20 @@ test('the page size is what was asked for, and no more entities are read at once
   const tables = Object.fromEntries(['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name) => [name, rows(12, name.toLowerCase())]));
   for (const [limit, expected] of [[undefined, 3], [1, 1], [5, 5]]) {
     const source = memorySource(tables);
-    // Each entity asks for one page at a time, so the requests under way are the entities being read.
-    let running = 0;
+    // An entity is being read from the moment it starts until it is done, whatever the timing.
+    const active = new Set();
     let most = 0;
     const page = source.page;
     source.page = async (entity, options) => {
-      running += 1;
-      most = Math.max(most, running);
       await new Promise((resolve) => setImmediate(resolve));
-      try {
-        return await page(entity, options);
-      } finally {
-        running -= 1;
-      }
+      return page(entity, options);
     };
-    const { pulled } = await pullMemory(t, source, { concurrency: limit, pageSize: 5 });
+    const onEvent = (event) => {
+      if (event.type === 'entity-start') active.add(event.entity);
+      if (event.type === 'entity-done' || event.type === 'entity-failed') active.delete(event.entity);
+      most = Math.max(most, active.size);
+    };
+    const { pulled } = await pullMemory(t, source, { concurrency: limit, pageSize: 5, onEvent });
     assert.equal(pulled.run.records, 84);
     assert.equal(most, expected, `at most ${expected} at once`);
     assert.ok(source.calls.filter((call) => call.how === 'page').every((call) => call.limit === 5));
