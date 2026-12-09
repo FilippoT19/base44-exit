@@ -158,15 +158,7 @@ test('the access rules page says what the policies file really runs and what rea
   assert.doesNotMatch(page, /Nobody had noticed/);
 });
 
-test('no page tells a reader to fetch the tool from npm by its bare name', () => {
-  // Until the package is published under this name, `npx base44-exit` fails, or runs whatever
-  // somebody else publishes under it. Commands are written as `base44-exit …`, after the install
-  // the README shows.
-  const files = ['README.md', 'examples/sample-app/README.md', 'templates/AGENTS.md', 'skills/base44-exit/SKILL.md',
-    ...readdirSync(path.join(ROOT, 'docs')).filter((name) => name.endsWith('.md')).map((name) => `docs/${name}`),
-    ...readdirSync(path.join(ROOT, 'skills', 'base44-exit', 'references')).map((name) => `skills/base44-exit/references/${name}`)];
-  for (const file of files) {
-    assert.doesNotMatch(readFileSync(path.join(ROOT, file), 'utf8'), /npx base44-exit/, file);
-  }
+test('the pages write commands the way the README installs them', () => {
+  // The package is on npm under this name, so `npx base44-exit` and a global install both work.
   assert.match(readFileSync(path.join(ROOT, 'docs', 'README.md'), 'utf8'), /Commands are written as `base44-exit/);
 });

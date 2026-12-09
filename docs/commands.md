@@ -3,8 +3,8 @@
 Every command and option. The part between the two marks is generated from the same table that
 `--help` uses (`node scripts/gen-command-docs.mjs`), so the two cannot disagree.
 
-Install the tool as the [README](../README.md#install) shows, then run any command as
-`base44-exit <command>`.
+Run any command with `npx base44-exit <command>`, or install the package
+(`npm install -g base44-exit`) and call `base44-exit <command>`.
 
 The usual order:
 

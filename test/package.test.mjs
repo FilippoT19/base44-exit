@@ -37,7 +37,10 @@ test('the README says what the project is and is not', () => {
   const readme = read('README.md');
   assert.match(readme, /^# base44-exit\n/);
   assert.match(readme, /not affiliated with Base44/);
-  assert.match(readme, /npx --allow-git=all github:FilippoT19\/base44-exit demo/);
+  assert.match(readme, /^npx base44-exit demo$/m);
+  assert.match(readme, /^npx base44-exit scan \.\/my-app$/m);
+  assert.match(readme, /^npm install -g base44-exit$/m);
+  assert.match(readme, /npx --allow-git=all github:FilippoT19\/base44-exit demo/, 'the route straight from GitHub is still shown');
   // npm 12 and later refuse a package fetched from git unless the command allows it
   for (const [file, text] of [['README.md', readme], ['skills/base44-exit/SKILL.md', read('skills', 'base44-exit', 'SKILL.md')]]) {
     for (const line of text.split('\n').filter((candidate) => /(npx|npm install)[^\n]*github:FilippoT19\/base44-exit/.test(candidate))) {

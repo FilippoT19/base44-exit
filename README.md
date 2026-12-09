@@ -34,13 +34,13 @@ No account, no network, nothing installed for good. This runs every step against
 app on your own machine and shows the real output:
 
 ```bash
-npx --allow-git=all github:FilippoT19/base44-exit demo
+npx base44-exit demo
 ```
 
 Then point it at your own exported code. It only reads files on your computer:
 
 ```bash
-npx --allow-git=all github:FilippoT19/base44-exit scan ./my-app
+npx base44-exit scan ./my-app
 ```
 
 You get a report of what your app is made of, what still depends on Base44, and what replaces each
@@ -138,21 +138,29 @@ for the other route: take the data with certainty, and rebuild the app on founda
 
 It needs Node 20 or later, and nothing else.
 
-Run it straight from this repository:
+Run it without installing:
 
 ```bash
-npx --allow-git=all github:FilippoT19/base44-exit demo
+npx base44-exit demo
 ```
 
 Or install it once, to have the short command the docs use:
 
 ```bash
-npm install -g --allow-git=all github:FilippoT19/base44-exit
+npm install -g base44-exit
 ```
 
-About `--allow-git=all`: npm 12 and later refuse a package fetched from git unless the command
-allows it. Older versions of npm do not need the flag. The docs write commands as `base44-exit …`,
-which is what you have after the install above.
+The docs write commands as `base44-exit …`, which is what you have after that install. With `npx`,
+put `npx` in front.
+
+To run the latest code straight from this repository instead of the published package:
+
+```bash
+npx --allow-git=all github:FilippoT19/base44-exit demo
+```
+
+npm 12 and later refuse a package fetched from git unless the command allows it, which is what
+`--allow-git=all` does. Older versions of npm do not need the flag.
 
 Without npm at all, since there is nothing to install:
 
